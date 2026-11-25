@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.hypothesis/
+# Editors / OS
+.DS_Store
+.vscode/
+# NE PAS ajouter .kiro/ ici : il doit rester dans le repo (règle du hackathon)
