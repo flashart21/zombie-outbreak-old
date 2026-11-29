@@ -44,8 +44,8 @@ button { font: inherit; cursor: pointer; }
 .icon-btn { background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--bone); padding: 6px 9px; }
 
 /* Layout: the map takes all the room the screen gives it */
-.layout { height: calc(100vh - var(--hud-h)); display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 22vw, 380px);
-          gap: 14px; padding: 0 14px 14px; }
+.layout { height: calc(100vh - var(--hud-h)); display: grid; grid-template-columns: minmax(0, 1fr) 14px var(--panel-w, clamp(330px, 25vw, 440px));
+          gap: 0; padding: 0 14px 14px; }
 .board { position: relative; min-height: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
          background: #050507; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 #map { display: block; width: 100%; height: 100%; }
@@ -236,12 +236,18 @@ button.big small { opacity: .65; font-weight: 400; }
 .rules { text-align: left; list-style: none; padding: 0; margin: 16px 0 20px; display: grid; gap: 8px;
          font-family: 'Special Elite', monospace; font-size: .92rem; }
 
-@media (min-width: 1600px) and (min-height: 950px) { body { font-size: 15.5px; } }
+.panel { font-size: 15px; }
+.resizer { cursor: col-resize; position: relative; }
+.resizer::after { content: ""; position: absolute; left: 5px; top: 40%; width: 4px; height: 60px; border-radius: 2px;
+                  background: #3a2a2c; transition: background .2s; }
+.resizer:hover::after, body.resizing .resizer::after { background: var(--blood); }
+body.resizing { cursor: col-resize; user-select: none; }
 
 @media (max-width: 900px) {
   body { overflow: auto; }
-  .layout { height: auto; grid-template-columns: 1fr; }
+  .layout { height: auto; grid-template-columns: 1fr; gap: 14px; }
   .board { aspect-ratio: 1000 / 720; }
   .level-list { grid-template-columns: 1fr; }
+  .resizer { display: none; }
   .hud { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 10px; }
 }

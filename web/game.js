@@ -555,6 +555,24 @@ $("btn-levels").onclick = showLevels;
 $("btn-again").onclick = newNight;
 $("btn-close").onclick = () => $("end").classList.add("hidden");
 $("btn-play").onclick = () => { Sound.start(); $("lesson").classList.add("hidden"); };
+// Drag the bar between the map and the panel to resize the panel (remembered).
+try { const w = localStorage.getItem("zombieoutbreak-panel"); if (w) document.body.style.setProperty("--panel-w", w); } catch { /* no storage */ }
+$("resizer").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  document.body.classList.add("resizing");
+  const move = (ev) => {
+    const width = Math.min(Math.max(window.innerWidth - ev.clientX - 14, 280), window.innerWidth * 0.5);
+    document.body.style.setProperty("--panel-w", `${width}px`);
+  };
+  const up = () => {
+    document.body.classList.remove("resizing");
+    removeEventListener("pointermove", move);
+    try { localStorage.setItem("zombieoutbreak-panel", document.body.style.getPropertyValue("--panel-w")); } catch { /* no storage */ }
+  };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", up, { once: true });
+});
+
 for (const tab of document.querySelectorAll(".tab")) {
   tab.onclick = () => {
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
