@@ -465,6 +465,7 @@ function render() {
   $("bar-fill").style.width = `${(100 * snap.saved) / snap.total}%`;
   $("bar-fill").style.background = 100 * snap.saved / snap.total >= snap.goal ? "" : "linear-gradient(90deg,#a3261f,#e0662f)";
   $("goal").textContent = snap.goal;
+  renderMission(snap);
   $("clock").textContent = `${snap.dawn - snap.hour}h`;
   $("planks").textContent = `🪵 ${snap.planks}`;
 
@@ -483,6 +484,17 @@ function render() {
     : snap.planks === 0 ? "No planks left · press Next hour ⏭"
     : `Click = 🪵 barricade · click again = undo${breakable ? " · next hours: click = stronger" : ""} · then Next hour ⏭`;
   $("hint").classList.toggle("hidden", !night);
+}
+
+// The 3 star targets of the level, lit up while the player is above them.
+function renderMission(snap) {
+  const pct = Math.round((100 * snap.saved) / snap.total);
+  $("mission").innerHTML = [0, 15, 30].map((extra, i) => {
+    const need = Math.min(100, snap.goal + extra);
+    return `<div class="mission-row ${pct >= need ? "ok" : ""}"><span>Keep <b>${need}%</b> human</span>
+      <span class="st">${"★".repeat(i + 1)}</span></div>`;
+  }).join("");
+  $("mission-tip").textContent = `Now: ${pct}% human · ${snap.dawn - snap.hour} hours until dawn`;
 }
 
 function drawPips(g, strength) {
