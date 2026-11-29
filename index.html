@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZombieOutbreak</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧟</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+  <!-- Loading screen while Python starts in the browser -->
+  <div id="loading" class="overlay">
+    <div class="loading-box">
+      <h1 class="logo">ZombieOutbreak</h1>
+      <p class="flicker-text" id="loading-text">Raising the dead...</p>
+      <div class="loader"><div></div></div>
+    </div>
+  </div>
+
+  <header class="hud">
+    <div class="brand"><span class="logo small">ZombieOutbreak</span></div>
+    <div class="stat"><span class="label">Survivors</span><span id="survivors" class="value green">0</span></div>
+    <div class="stat wide">
+      <div class="bar"><div id="bar-fill"></div></div>
+    </div>
+    <div class="stat"><span class="label">Hour</span><span id="turn" class="value">0</span></div>
+    <div class="stat"><span class="label">Barricades</span><span id="planks" class="value planks">🪵🪵🪵</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="board">
+      <svg id="map" viewBox="0 0 1000 720" role="img" aria-label="Campus map"></svg>
+      <div id="toast" class="toast hidden"></div>
+      <div id="hint" class="hint"></div>
+    </section>
+
+    <aside class="panel">
+      <div class="card">
+        <h2>Tonight</h2>
+        <p id="briefing" class="briefing"></p>
+        <div class="difficulty" id="difficulty">
+          <button data-p="0.25">Easy</button>
+          <button data-p="0.4" class="active">Normal</button>
+          <button data-p="0.65">Nightmare</button>
+        </div>
+        <div class="actions">
+          <button id="btn-start" class="primary">Start the night</button>
+          <button id="btn-next">Next hour</button>
+          <button id="btn-auto">Let it spread</button>
+          <button id="btn-new" class="ghost">New night</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Radio</h2>
+        <div id="log" class="log"></div>
+      </div>
+
+      <div class="card">
+        <h2>Survivor's guide</h2>
+        <button id="btn-tip" class="ghost">Where should I barricade?</button>
+        <p id="tip" class="small-text"></p>
+        <button id="btn-compare" class="ghost">Simulate 100 nights per strategy</button>
+        <div id="compare" class="compare"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- End of the night -->
+  <div id="end" class="overlay hidden">
+    <div class="end-box">
+      <p class="end-kicker" id="end-kicker">Dawn breaks</p>
+      <h1 id="end-title" class="logo"></h1>
+      <p id="end-text"></p>
+      <p id="end-rank" class="rank"></p>
+      <div class="actions row">
+        <button id="btn-again" class="primary">Play again</button>
+        <button id="btn-close" class="ghost">See the campus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="web/game.js"></script>
+</body>
+</html>

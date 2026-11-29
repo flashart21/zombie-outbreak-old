@@ -4,7 +4,7 @@
 
 ZombieOutbreak is a small simulation game. A zombie outbreak starts on a university campus (INPT, Rabat). The campus is a graph: buildings are nodes and paths are edges. Each turn, zombies may infect neighbouring buildings with a given probability. The player chooses which buildings to quarantine and tries to save as many students as possible. The app also recommends the most strategic buildings to close and compares quarantine strategies.
 
-The project is written in Python and runs as a Streamlit web app with a dark, spooky interface (Kiroween category: Costume Contest).
+The game rules are written in Python and run in the browser with Pyodide, inside a game page with a dark, spooky interface (Kiroween category: Costume Contest).
 
 ## Requirement 1 — Campus map
 
@@ -62,7 +62,7 @@ The project is written in Python and runs as a Streamlit web app with a dark, sp
 
 ## Non-functional requirements
 
-1. The simulation logic SHALL be in plain Python modules, separate from the Streamlit interface, so that it can be tested without the UI.
+1. The simulation logic SHALL be in plain Python modules, separate from the interface, so that it can be tested without the interface.
 2. Every module SHALL have unit tests (pytest), and the core rules SHALL have property-based tests (hypothesis).
 3. A run of 100 simulations on the campus graph SHALL take less than 5 seconds.
 4. The code SHALL stay simple: no function longer than about 30 lines, with docstrings and comments.

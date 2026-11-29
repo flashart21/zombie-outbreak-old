@@ -2,16 +2,18 @@
 
 ## Overview
 
-Four small Python modules hold all the logic. The Streamlit app only reads user input, calls these modules and draws the result.
+Four small Python modules hold all the logic. The interface is a browser game (`index.html`, `web/`) that runs these same Python modules with Pyodide, through the small bridge `zombie/web_api.py`. JavaScript only draws the map and handles clicks.
 
 ```
 zombie-outbreak/
-├── app.py              # Streamlit interface (UI only)
+├── index.html          # the game page
+├── web/                # style.css, game.js (drawing + clicks), vendor/networkx wheel
 ├── zombie/
 │   ├── campus.py       # load the graph from JSON
 │   ├── simulation.py   # state of one run + one turn of spread
 │   ├── events.py       # random events
-│   └── strategy.py     # centrality advice + strategy comparison
+│   ├── strategy.py     # centrality advice + strategy comparison
+│   └── web_api.py      # JSON bridge used by the browser
 ├── data/
 │   ├── campus.json
 │   └── events.json
@@ -20,7 +22,7 @@ zombie-outbreak/
 │   ├── test_simulation.py
 │   ├── test_events.py
 │   └── test_strategy.py
-├── requirements.txt    # streamlit, networkx, plotly, pytest, hypothesis
+├── requirements.txt    # networkx, pytest, hypothesis (tests only)
 ├── LICENSE             # MIT
 └── README.md
 ```
@@ -79,12 +81,14 @@ class Simulation:
 - `advice(graph, k=3) -> list[str]`: the k nodes with the highest `nx.betweenness_centrality`.
 - `compare(graph, start, p, runs=100, seed=0) -> dict`: for each strategy (`none`, `random`, `centrality`), runs `runs` simulations and returns the average students saved and the average zombie curve.
 
-## Interface (app.py)
+## Interface (browser game)
 
-- Sidebar: patient zero, p, seed, quarantined buildings (multiselect, max 3).
-- Main area: graph drawn with Plotly (node positions from the `x` and `y` fields of campus.json), buttons "Next turn", "Run to the end", "Reset", "Advice", "Compare strategies", event log, final score.
-- The `Simulation` object is kept in `st.session_state` between clicks.
-- Spooky theme: dark background (`.streamlit/config.toml`), red and green colours, a short story text at the top, zombie emoji on infected buildings.
+- A night scene drawn in SVG: moon, fog, dead trees, roads, and each building as a small house sized by its students. Windows glow yellow for humans and red for zombies; barricaded buildings get wooden planks.
+- Setup phase: patient zero is revealed, the player clicks up to 3 buildings to barricade them and picks a difficulty (Easy p = 0.25, Normal 0.4, Nightmare 0.65).
+- Night phase: "Next hour" or "Let it spread" (one turn every 0.7 s); random events appear as a toast and in the radio log.
+- Survivor's guide: the advice outlines the 3 most central buildings; the comparison runs 100 nights per strategy and shows bars.
+- End screen: share of students saved and a rank (Zombie food, Survivor, Hero, Legend).
+- Hosting: static files on GitHub Pages, no server.
 
 ## Correctness properties (tested with hypothesis)
 

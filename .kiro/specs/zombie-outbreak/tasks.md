@@ -29,7 +29,7 @@
   - [x] 5.3 Tests: on a star graph, `advice` returns the centre; `compare` returns 3 strategies.
   - _Requirements: 5.1, 6.1, 6.2_
 
-- [x] 6. Streamlit interface
+- [x] 6. Interface (first Streamlit, then replaced by the browser game in index.html + web/)
   - [x] 6.1 Sidebar settings and validation.
   - [x] 6.2 Draw the graph with Plotly, coloured by state.
   - [x] 6.3 Buttons Next turn / Run to the end / Reset, with `st.session_state`.
@@ -43,11 +43,11 @@
 
 - [ ] 8. Submission
   - [ ] 8.1 README in English: what it is, how to run it, how Kiro was used.
-  - [ ] 8.2 Deploy on Streamlit Community Cloud (free) to get a public URL.
+  - [ ] 8.2 Deploy on GitHub Pages (free) to get a public URL.
   - [ ] 8.3 Demo video under 3 minutes, in English, on YouTube.
   - [ ] 8.4 Submit on Devpost before 4 December, 23:00 Morocco time.
 
 - [ ] 9. Challenge mode
   - [ ] 9.1 Add `challenge_result(sim, goal=0.7)` in `zombie/simulation.py`, returning the share saved and whether the goal is reached, with unit tests.
-  - [ ] 9.2 Add the Challenge toggle, the goal text and the victory / defeat messages in `app.py`, keeping the spooky style.
+  - [ ] 9.2 Add the Challenge toggle, the goal text and the victory / defeat messages in `web/game.js` and `index.html` (call a new function in `zombie/web_api.py`), keeping the spooky style.
   - _Requirements: 8.1 to 8.4_
