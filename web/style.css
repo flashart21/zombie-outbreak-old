@@ -44,7 +44,7 @@ button { font: inherit; cursor: pointer; }
 .icon-btn { background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--bone); padding: 6px 9px; }
 
 /* Layout: the map takes all the room the screen gives it */
-.layout { height: calc(100vh - var(--hud-h)); display: grid; grid-template-columns: minmax(0, 1fr) 290px;
+.layout { height: calc(100vh - var(--hud-h)); display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 22vw, 380px);
           gap: 14px; padding: 0 14px 14px; }
 .board { position: relative; min-height: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
          background: #050507; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
@@ -209,7 +209,7 @@ button.big small { opacity: .65; font-weight: 400; }
 @keyframes strike { 0% { opacity: 0; } 4% { opacity: 1; } 10% { opacity: .1; } 16% { opacity: .8; } 100% { opacity: 0; } }
 
 /* Tabs under the controls: everything fits without scrolling */
-.tabs-card { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.tabs-card { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
 .panel .tabs .tab { padding: 7px 2px; font-size: .78rem; background: transparent; border-color: var(--line); position: relative; }
 .panel .tabs .tab.active { border-color: var(--blood); background: #2a0d12; color: #fff; }
@@ -235,6 +235,8 @@ button.big small { opacity: .65; font-weight: 400; }
 .rank { font-family: Creepster, cursive; font-size: 1.7rem; color: var(--green); letter-spacing: 2px; }
 .rules { text-align: left; list-style: none; padding: 0; margin: 16px 0 20px; display: grid; gap: 8px;
          font-family: 'Special Elite', monospace; font-size: .92rem; }
+
+@media (min-width: 1600px) and (min-height: 950px) { body { font-size: 15.5px; } }
 
 @media (max-width: 900px) {
   body { overflow: auto; }

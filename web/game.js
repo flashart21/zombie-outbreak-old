@@ -244,7 +244,7 @@ function newNight() {
   $("end").classList.add("hidden");
   $("board").classList.toggle("no-strength", game.level.rules.break_chance === 0);
   frameLevel();
-  openReport("11 p.m.");
+  openReport("Before the first hour");
   say(game.snap.patient_zero
     ? `11 p.m. A zombie is loose in the ${nodes[game.snap.patient_zero].name}!`
     : "11 p.m. Someone was bitten on campus. Nobody knows where.", "bad");
