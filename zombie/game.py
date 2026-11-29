@@ -39,6 +39,7 @@ class Night:
     hour: int = 0
     over: bool = False
     patient_zero: str = ""
+    this_hour: dict = field(default_factory=dict)     # building clicked this hour -> strength before (0 = none)
 
 
 def new_night(graph, seed=0, difficulty="normal", patient_zero=None, rules=None):
@@ -59,17 +60,31 @@ def new_night(graph, seed=0, difficulty="normal", patient_zero=None, rules=None)
 
 
 def barricade(night, node):
-    """Spend one plank to barricade a building, or to reinforce its barricade.
+    """Click on a building.
 
+    - no barricade: spend one plank to barricade it;
+    - barricaded during this hour: undo it and get the planks back (a misclick is free);
+    - barricaded in an earlier hour: spend one plank to reinforce it.
     Returns a short message saying what happened.
     """
     if night.over:
         return "Dawn has come."
+    if node in night.this_hour:
+        before = night.this_hour.pop(node)
+        night.planks += 1
+        if before:
+            night.barricades[node] = before
+        else:
+            night.barricades.pop(node, None)
+        return "removed"
     if night.status[node] == ZOMBIE:
         return "Too late, zombies are inside."
+    if node in night.barricades and night.rules.get("break_chance", BREAK_CHANCE) == 0:
+        return "Already safe: in this level barricades never break."
     if night.planks <= 0:
         return "No planks left. Wait for the next delivery."
     night.planks -= 1
+    night.this_hour[node] = night.barricades.get(node, 0)
     if node in night.barricades:
         night.barricades[node] += 1
         return "reinforced"
@@ -95,6 +110,8 @@ def play_hour(night, boosted=None):
     report = {"turned": [], "bites": [], "attacks": [], "broken": [], "new_planks": 0}
     if night.over:
         return report
+
+    night.this_hour = {}
 
     # 1. Buildings bitten last hour turn into zombies.
     for node, status in night.status.items():

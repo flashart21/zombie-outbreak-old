@@ -151,7 +151,7 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 .flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(208,16,30,.0), rgba(208,16,30,.45)); opacity: 0; }
 .flash.on { animation: flash .7s ease-out; }
 @keyframes flash { 10% { opacity: 1; } 100% { opacity: 0; } }
-.toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 80%;
+.toast { position: absolute; top: 56px; z-index: 2; left: 50%; transform: translateX(-50%); max-width: 80%;
          background: rgba(10,8,10,.92); border: 1px solid var(--human); color: var(--human); text-align: center;
          font-family: 'Special Elite', monospace; padding: 8px 14px; border-radius: 10px; transition: opacity .4s; }
 .hint { position: absolute; left: 14px; top: 12px; color: var(--bone); font-family: 'Special Elite', monospace;
@@ -181,6 +181,15 @@ button.big small { opacity: .65; font-weight: 400; }
 .stars, .lv-stars { color: var(--human); text-shadow: 0 0 12px rgba(255,211,107,.5); }
 .stars { font-size: 2.4rem; letter-spacing: 8px; margin: 6px 0 14px; }
 .small-btn { margin-top: 8px; font-size: .8rem; padding: 6px !important; }
+
+.legend { display: grid; gap: 4px; font-size: .76rem; color: var(--bone); }
+.legend span { display: flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.sw.human { background: var(--human); box-shadow: 0 0 6px var(--human); }
+.sw.bitten { background: var(--infected); animation: blink .5s steps(2) infinite; }
+.sw.zombie { background: var(--blood); box-shadow: 0 0 6px var(--blood); }
+.sw.wood { background: repeating-linear-gradient(45deg, var(--wood) 0 4px, #3b2512 4px 6px); }
+.sw.danger { border: 2px dashed var(--blood); }
 
 /* Overlays */
 .overlay { overflow-y: auto; position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;

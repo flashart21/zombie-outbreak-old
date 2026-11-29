@@ -15,12 +15,27 @@ def test_patient_zero_is_hidden_then_turns():
     assert report["turned"] == ["a0"] and night.status["a0"] == ZOMBIE
 
 
-def test_barricade_costs_a_plank_and_can_be_reinforced():
+def test_barricade_costs_a_plank_and_can_be_reinforced_next_hour():
+    night = new_night(small_campus(), seed=1, patient_zero="a0")
+    planks = night.planks
+    assert barricade(night, "a3") == "barricaded"
+    play_hour(night)
+    planks_now = night.planks
+    assert barricade(night, "a3") == "reinforced"
+    assert night.planks == planks_now - 1 and night.barricades["a3"] == night.rules["strength"] + 1
+
+
+def test_second_click_in_the_same_hour_undoes_for_free():
     night = new_night(small_campus(), seed=1, patient_zero="a0")
     planks = night.planks
     assert barricade(night, "a2") == "barricaded"
-    assert barricade(night, "a2") == "reinforced"
-    assert night.planks == planks - 2 and night.barricades["a2"] == night.rules["strength"] + 1
+    assert barricade(night, "a2") == "removed"
+    assert night.planks == planks and "a2" not in night.barricades
+    barricade(night, "a3")
+    play_hour(night)
+    barricade(night, "a3")                     # reinforce
+    assert barricade(night, "a3") == "removed"  # undo the reinforcement only
+    assert night.barricades["a3"] == night.rules["strength"]
 
 
 def test_no_planks_no_barricade():

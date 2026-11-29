@@ -63,7 +63,7 @@ function drawMap() {
   svg.innerHTML = "";
   drawDefs(svg);
   el("rect", { x: 0, y: 0, width: 1000, height: 720, fill: "url(#ground)", class: "frame" }, svg);
-  el("rect", { id: "dawn", x: 0, y: 0, width: 1000, height: 720, fill: "url(#dawnSky)", opacity: 0 }, svg);
+  el("rect", { id: "dawn", x: 0, y: 0, width: 1000, height: 720, fill: "url(#dawnSky)", opacity: 0, class: "frame" }, svg);
   const moon = el("g", { id: "moon" }, svg);
   el("circle", { cx: 905, cy: 70, r: 70, fill: "url(#moonGlow)" }, moon);
   el("circle", { cx: 905, cy: 70, r: 30, fill: "#efe6cf" }, moon);
@@ -272,6 +272,11 @@ function onBuildingClick(id) {
     pulse(byId[id], "nailed");
     say(`${snap.result === "barricaded" ? "Barricade up at" : "Reinforced"} the ${nodes[id].name}.`);
     render();
+  } else if (snap.result === "removed") {
+    game.snap = snap;
+    Sound.plank();
+    say(`Planks taken back from the ${nodes[id].name}.`);
+    render();
   } else {
     toast(snap.result);
   }
@@ -308,6 +313,8 @@ function nextHour() {
     const target = pair.find((id) => id in snap.barricades || report.broken.includes(id)) || pair[1];
     setTimeout(() => { Sound.thud(); pulse(byId[target], "hit"); }, 200 + i * 180);
   });
+  const hammered = [...new Set(report.attacks.map((pair) => pair.find((id) => id in snap.barricades)).filter(Boolean))];
+  if (hammered.length) say(`🔨 Zombies hammer the barricade at the ${hammered.map((id) => nodes[id].name).join(", ")}. It holds${game.level.rules.break_chance === 0 ? "" : " for now"}.`);
   report.broken.forEach((id) => {
     setTimeout(() => { Sound.crack(); pulse(byId[id], "breaking"); }, 500);
     say(`The barricade at the ${nodes[id].name} broke!`, "bad");
@@ -441,7 +448,7 @@ function render() {
     : "Red dashed buildings are next to a zombie. Protect them, then press Next hour.";
   $("hint").textContent = !night ? ""
     : snap.planks === 0 ? "No planks left · press Next hour ⏭"
-    : `Click a building = 🪵 barricade${breakable ? " (click again = stronger)" : ""} · then Next hour ⏭`;
+    : `Click = 🪵 barricade · click again = undo${breakable ? " · next hours: click = stronger" : ""} · then Next hour ⏭`;
   $("hint").classList.toggle("hidden", !night);
 }
 

@@ -3,7 +3,7 @@
   "id": "first-bite",
   "name": "1. First Bite",
   "map": "Library wing",
-  "lesson": "A zombie is loose in the Video-Conference Room. Each hour it bites the buildings next to it. Click a building to barricade it: zombies cannot get through.",
+  "lesson": "A zombie is loose in the Video-Conference Room. Each hour it tries to bite the buildings next to it. Click a building to barricade it with planks: zombies cannot bite through. Clicked by mistake? Click again to take the planks back.",
   "buildings": [
    "visio",
    "formation_continue",
@@ -32,7 +32,7 @@
   "id": "hold-the-doors",
   "name": "2. Hold the Doors",
   "map": "Dorms and dining hall",
-  "lesson": "New rule: zombies hammer barricades. The squares above a roof show its strength. Click a barricaded building again to reinforce it.",
+  "lesson": "New rule: zombies hammer barricades, and a barricade can break. The little squares above a roof show how strong it is. In a later hour, click a barricaded building again to make it stronger.",
   "buildings": [
    "kiosque",
    "cafeteria",
@@ -61,7 +61,7 @@
   "id": "patient-zero",
   "name": "3. Patient Zero",
   "map": "The whole campus",
-  "lesson": "New rule: nobody knows where it starts. A bitten building glows orange for one hour, then turns. Watch the radio.",
+  "lesson": "New rule: nobody knows where it starts. A bitten building blinks orange for one hour, then turns red. Watch the radio and the dashed buildings.",
   "buildings": "all",
   "patient_zero": null,
   "rules": {

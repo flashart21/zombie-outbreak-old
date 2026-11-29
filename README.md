@@ -14,8 +14,8 @@ It is **turn-based**: nothing moves until you press **Next hour** (or Space), so
 
 | Level | Map | New rule | Goal |
 |---|---|---|---|
-| 1. First Bite | Library wing (9 buildings) | Zombies bite their neighbours; a barricade stops them | 60% |
-| 2. Hold the Doors | Dorms and dining hall (10) | Zombies hammer barricades; click again to reinforce | 55% |
+| 1. First Bite | Library wing (9 buildings) | Zombies bite their neighbours; a barricade stops them (click again in the same hour to undo) | 60% |
+| 2. Hold the Doors | Dorms and dining hall (10) | Zombies hammer barricades and can break them; click a barricade in a later hour to reinforce it | 55% |
 | 3. Patient Zero | Whole campus (21) | Patient zero is hidden; a bitten building glows orange for one hour, random events | 50% |
 | 4. Nightmare | Whole campus (21) | Faster spread, fewer planks, 12 hours | 40% |
 
