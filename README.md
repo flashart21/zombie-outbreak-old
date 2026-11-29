@@ -2,6 +2,8 @@
 
 A zombie outbreak starts on a university campus. You can barricade three buildings. Choose wisely, and save as many students as you can.
 
+**▶ Play it online: https://flashart21.github.io/zombie-outbreak/** (the first load takes a few seconds while Python starts in the browser)
+
 Built for the [Kiroween 2026](https://kiroween.devpost.com/) hackathon, **Costume Contest** category, with [Kiro](https://kiro.dev).
 
 ## The idea
