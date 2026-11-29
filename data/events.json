@@ -1,0 +1,6 @@
+[
+ {"type": "crowded", "text": "Lunch rush! The {node} is packed — infection risk doubled there this turn."},
+ {"type": "crowded", "text": "A party in the {node} — infection risk doubled there this turn."},
+ {"type": "block_path", "text": "Panicked students barricaded the path between {a} and {b}."},
+ {"type": "block_path", "text": "A fallen tree blocks the path between {a} and {b}."}
+]

@@ -1,24 +1,43 @@
-# ZombieOutbreak
+# 🧟 ZombieOutbreak
 
-A zombie outbreak starts on a university campus. Choose which buildings to quarantine and save as many students as possible.
+A zombie outbreak starts on a university campus. You can barricade three buildings. Choose wisely, and save as many students as you can.
 
-Built for the [Kiroween 2026](https://kiroween.devpost.com/) hackathon (Costume Contest category) with [Kiro](https://kiro.dev).
+Built for the [Kiroween 2026](https://kiroween.devpost.com/) hackathon, **Costume Contest** category, with [Kiro](https://kiro.dev).
 
-## How it works
+## The idea
 
-The campus is a graph: buildings are nodes, paths are edges. Each turn, every zombie building infects each healthy neighbour with probability `p`. Quarantined buildings block the spread. The app recommends the most strategic buildings to close (betweenness centrality) and compares quarantine strategies over 100 Monte Carlo runs.
+Behind the costume, ZombieOutbreak is a real epidemic model. The campus (inspired by INPT, Rabat) is a graph: 21 buildings are nodes, 28 paths are edges. Each turn, every zombie building infects each healthy neighbour with probability `p`. Without barricades the whole campus always falls; barricades decide how many students survive.
 
-## Run locally
+- **Play turn by turn** or run the outbreak to the end, with random events (lunch rush, blocked paths) reported in a survivors' radio log.
+- **Advice**: the app recommends the 3 buildings with the highest *betweenness centrality*, the ones most shortest paths go through.
+- **Compare strategies**: 100 Monte Carlo outbreaks for each strategy (no quarantine, 3 random buildings, 3 most central buildings), with the average students saved and the average zombie curve.
+
+The same model is used to study real epidemics and the spread of misinformation on social networks.
+
+## Run it
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 pytest
 ```
 
+## Project structure
+
+```
+app.py               Streamlit interface (UI only)
+zombie/campus.py     load the campus graph from data/campus.json
+zombie/simulation.py state of one outbreak and one turn of spread
+zombie/events.py     random events
+zombie/strategy.py   centrality advice and Monte Carlo comparison
+tests/               unit tests + property-based tests (hypothesis)
+.kiro/               spec (requirements, design, tasks) and steering rules
+```
+
 ## How we used Kiro
 
-_To be written: spec-driven development (`.kiro/specs/`), steering rules (`.kiro/steering/`), hooks, and what we learned._
+_To be written by the team: spec-driven development (`.kiro/specs/`), steering rules (`.kiro/steering/`), hooks, and what we learned._
 
 ## License
 

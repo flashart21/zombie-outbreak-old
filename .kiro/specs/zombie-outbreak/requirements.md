@@ -66,3 +66,12 @@ The project is written in Python and runs as a Streamlit web app with a dark, sp
 2. Every module SHALL have unit tests (pytest), and the core rules SHALL have property-based tests (hypothesis).
 3. A run of 100 simulations on the campus graph SHALL take less than 5 seconds.
 4. The code SHALL stay simple: no function longer than about 30 lines, with docstrings and comments.
+
+## Requirement 8 — Challenge mode
+
+**User story:** As a player, I want a goal to reach, so that the game feels like a challenge and not only a simulation.
+
+1. The system SHALL offer a "Challenge" toggle in the sidebar.
+2. WHEN challenge mode is on THEN the system SHALL show the goal: save at least 70% of the students with at most 3 barricades.
+3. WHEN the outbreak is over THEN the system SHALL show a victory message if the goal is reached, or a defeat message with the percentage saved otherwise.
+4. The goal check SHALL be a pure function in `zombie/` with its own unit tests.
