@@ -61,7 +61,7 @@
   "id": "patient-zero",
   "name": "3. Patient Zero",
   "map": "The whole campus",
-  "lesson": "New rule: nobody knows where it starts. A bitten building blinks orange for one hour, then turns red. Watch the radio and the dashed buildings.",
+  "lesson": "New rule: nobody knows where it starts. A bitten building blinks orange for one hour, then turns red. Also, random events now happen: crowds and blocked roads. Read the report under the map after each hour.",
   "buildings": "all",
   "patient_zero": null,
   "rules": {

@@ -33,6 +33,7 @@
     <section class="board" id="board">
       <svg id="map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus map"></svg>
       <div id="flash" class="flash"></div>
+      <div id="lightning" class="lightning"></div>
       <div id="toast" class="toast hidden"></div>
       <div id="hint" class="hint"></div>
     </section>
@@ -49,6 +50,15 @@
             <button id="btn-levels" class="ghost">Levels</button>
           </div>
         </div>
+        <div id="report" class="report hidden">
+          <h3 id="report-title"></h3>
+          <div id="report-lines"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Radio</h2>
+        <div id="log" class="log"></div>
       </div>
 
       <div class="card">
@@ -59,12 +69,8 @@
           <span><i class="sw zombie"></i>Red 🧟: zombies inside, they bite neighbours</span>
           <span><i class="sw wood"></i>Planks: zombies can't bite in, they hammer</span>
           <span><i class="sw danger"></i>Dashed: next to a zombie</span>
+          <span class="ev">📻 Random events (level 3 and 4): a crowd doubles the bite risk in one building for an hour; a blocked road ✖ stops everyone, zombies too.</span>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>Radio</h2>
-        <div id="log" class="log"></div>
       </div>
 
       <div class="card">

@@ -52,6 +52,7 @@ def next_hour():
     """Play one hour, with maybe a random event first."""
     message, boosted = game.random_event(NIGHT, EVENTS) if LEVEL.get("events") else (None, None)
     report = game.play_hour(NIGHT, boosted)
+    report["crowded"] = boosted
     return snapshot(report, message)
 
 

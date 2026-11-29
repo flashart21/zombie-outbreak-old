@@ -52,6 +52,35 @@ const Sound = {
   radio() { this.noise(0.4, 1800, 0.12, "bandpass"); this.tone(1200, 0.05, "square", 0.03, null, 0.42); },
   plank() { this.tone(520, 0.12, "triangle", 0.15); this.tone(780, 0.18, "triangle", 0.12, null, 0.1); },
   heartbeat(volume) { this.tone(58, 0.14, "sine", volume, 40); this.tone(52, 0.16, "sine", volume * 0.8, 38, 0.2); },
+  // A human scream: a wobbly voice-like tone that rises then falls, plus breath.
+  scream(delay = 0, volume = 0.09) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const base = 650 + Math.random() * 350;
+    const osc = this.ctx.createOscillator(), vib = this.ctx.createOscillator();
+    const vibDepth = this.ctx.createGain(), formant = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.linearRampToValueAtTime(base * 1.6, t + 0.25);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.6, t + 1.1);
+    vib.frequency.value = 6 + Math.random() * 3;
+    vibDepth.gain.value = 35;
+    vib.connect(vibDepth).connect(osc.frequency);
+    formant.type = "bandpass";
+    formant.frequency.value = 1300;
+    formant.Q.value = 3;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+    osc.connect(formant).connect(gain).connect(this.ctx.destination);
+    osc.start(t); vib.start(t);
+    osc.stop(t + 1.2); vib.stop(t + 1.2);
+    this.noise(0.9, 2200, volume * 0.6, "bandpass", delay);
+  },
+  // Thunder: a sharp crack then a long low rumble.
+  thunder() { this.noise(0.25, 3000, 0.35, "highpass"); this.noise(2.8, 160, 0.5, "lowpass", 0.15); },
+  // A crowd murmur for the "crowded" event.
+  crowd() { for (let i = 0; i < 5; i++) this.tone(180 + Math.random() * 120, 0.5, "sawtooth", 0.025, null, i * 0.12); },
   win() { [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.8, "triangle", 0.12, null, i * 0.18)); },
   lose() { [220, 196, 165, 110].forEach((f, i) => this.tone(f, 1.0, "sawtooth", 0.08, null, i * 0.3)); this.growl(); },
 };

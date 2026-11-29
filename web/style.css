@@ -191,6 +191,23 @@ button.big small { opacity: .65; font-weight: 400; }
 .sw.wood { background: repeating-linear-gradient(45deg, var(--wood) 0 4px, #3b2512 4px 6px); }
 .sw.danger { border: 2px dashed var(--blood); }
 
+.legend .ev { display: block; margin-top: 4px; color: var(--human); font-size: .74rem; }
+.report { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.report h3 { margin: 0 0 4px; font-family: Creepster, cursive; font-weight: 400; letter-spacing: 2px; color: var(--blood); font-size: 1.1rem; }
+.report p { margin: 3px 0; font-family: 'Special Elite', monospace; font-size: .84rem; animation: in .4s ease; }
+.report p.event { color: #111; background: var(--human); padding: 5px 8px; border-radius: 6px; font-weight: 600; }
+.report p.bad { color: #ff9a9a; }
+.report p.good { color: var(--green); }
+.unused-report-close { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: var(--muted); font-size: .9rem; }
+.building.crowd .body { stroke: var(--human); stroke-width: 4; }
+.building.crowd .house { animation: jolt .4s ease-out 3; }
+.road-x { font-size: 22px; fill: var(--human); text-anchor: middle; dominant-baseline: central; font-weight: 700;
+          paint-order: stroke; stroke: #000; stroke-width: 4px; pointer-events: none; }
+.blood { fill: #b0101c; pointer-events: none; }
+.lightning { position: absolute; inset: 0; pointer-events: none; background: rgba(210,220,255,.55); opacity: 0; }
+.lightning.on { animation: strike 1.1s ease-out; }
+@keyframes strike { 0% { opacity: 0; } 4% { opacity: 1; } 10% { opacity: .1; } 16% { opacity: .8; } 100% { opacity: 0; } }
+
 /* Overlays */
 .overlay { overflow-y: auto; position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;
            background: radial-gradient(circle, rgba(40,4,8,.85), rgba(0,0,0,.96)); transition: opacity .6s; }

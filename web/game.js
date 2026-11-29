@@ -88,6 +88,7 @@ function drawMap() {
     el("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: "road" }, g);
     el("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: "road-line" }, g);
     el("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: "road-blood", visibility: "hidden" }, g);
+    el("text", { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, class: "road-x", visibility: "hidden" }, g).textContent = "✖";
   }
 
   const layer = el("g", { id: "buildings" }, svg);
@@ -243,9 +244,11 @@ function newNight() {
   $("end").classList.add("hidden");
   $("board").classList.toggle("no-strength", game.level.rules.break_chance === 0);
   frameLevel();
+  openReport("11 p.m.");
   say(game.snap.patient_zero
     ? `11 p.m. A zombie is loose in the ${nodes[game.snap.patient_zero].name}!`
     : "11 p.m. Someone was bitten on campus. Nobody knows where.", "bad");
+  game.reportOpen = false;
   render();
 }
 
@@ -288,16 +291,23 @@ function nextHour() {
   game.busy = true;                   // no clicks while the hour is animated
   setTimeout(() => { game.busy = false; render(); }, BITE_MS + 250);
   const snap = JSON.parse(api.next_hour());
+  openReport(`Hour ${snap.hour} report`);
   const report = snap.report;
   game.snap = snap;
 
-  if (snap.message) { Sound.radio(); say(snap.message, "event"); toast(`📻 ${snap.message}`); }
+  if (snap.message) {
+    Sound.radio();
+    say(`📻 ${snap.message}`, "event");
+    if (report.crowded) { setTimeout(() => Sound.crowd(), 450); pulse(byId[report.crowded], "crowd", 2600); }
+  }
+  // Now and then on the big map: lightning and thunder.
+  if (Object.keys(snap.status).length === campus.nodes.length && Math.random() < 0.18) lightning();
 
   // Buildings that turn: shake, flash, growl.
   if (report.turned.length) {
     Sound.growl();
     shake();
-    report.turned.forEach((id) => pulse(byId[id], "turning"));
+    report.turned.forEach((id) => { pulse(byId[id], "turning"); splatter(id); });
     const first = report.turned.includes(snap.patient_zero) && snap.hour === 1;
     say(first ? `Patient zero was in the ${nodes[snap.patient_zero].name}! It has turned.`
               : `${report.turned.map((id) => nodes[id].name).join(", ")} turned.`, "bad");
@@ -305,6 +315,7 @@ function nextHour() {
   // Bites travel along the roads before the target looks infected.
   game.hidden = new Set(report.bites.map(([, to]) => to));
   report.bites.forEach(([from, to], i) => travel(from, to, i * 120));
+  report.bites.slice(0, 3).forEach((_, i) => Sound.scream(BITE_MS / 1000 + i * 0.35, 0.08 - i * 0.015));
   setTimeout(() => { game.hidden = new Set(); render(); }, BITE_MS + report.bites.length * 120);
   if (report.bites.length) say(`Screams near the ${report.bites.map(([, to]) => nodes[to].name).join(", ")}.`, "bad");
 
@@ -318,12 +329,13 @@ function nextHour() {
   report.broken.forEach((id) => {
     setTimeout(() => { Sound.crack(); pulse(byId[id], "breaking"); }, 500);
     say(`The barricade at the ${nodes[id].name} broke!`, "bad");
-    toast(`💥 The barricade at the ${nodes[id].name} broke!`);
   });
   if (report.new_planks) { setTimeout(() => Sound.plank(), 300); say("📦 A box of planks was dropped near the gate.", "good"); }
 
   render();
   heartbeat();
+  if (!$("report-lines").children.length) say("A quiet hour. Too quiet.");
+  game.reportOpen = false;
   if (snap.over) setTimeout(finish, BITE_MS + 400);
 }
 
@@ -366,11 +378,31 @@ function travel(from, to, delay) {
   requestAnimationFrame(frame);
 }
 
-function pulse(node, cls) {
+function pulse(node, cls, ms = 1000) {
   node.classList.remove(cls);
   void node.getBBox();
   node.classList.add(cls);
-  setTimeout(() => node.classList.remove(cls), 1000);
+  setTimeout(() => node.classList.remove(cls), ms);
+}
+
+// Drops of blood fly out of a building when it turns.
+function splatter(id) {
+  const { x, y } = pos(id);
+  for (let i = 0; i < 14; i++) {
+    const angle = Math.random() * Math.PI * 2, dist = 25 + Math.random() * 45;
+    const drop = el("circle", { cx: x, cy: y, r: 2 + Math.random() * 4, class: "blood" }, $("effects"));
+    drop.animate([{ transform: "translate(0,0)", opacity: 1 },
+                  { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist + 18}px)`, opacity: 0 }],
+                 { duration: 900 + Math.random() * 400, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => drop.remove();
+  }
+}
+
+function lightning() {
+  const l = $("lightning");
+  l.classList.remove("on");
+  void l.offsetWidth;
+  l.classList.add("on");
+  Sound.thunder();
 }
 
 function shake() {
@@ -411,13 +443,14 @@ function render() {
     g.setAttribute("class", ["building", status, id in snap.barricades ? "barricaded" : "", danger ? "danger" : "", ...keep].join(" "));
     drawPips(g, snap.barricades[id] || 0);
   }
-  const blocked = new Set(snap.blocked.map((e) => e.join("|")));
+  const blocked = new Set(snap.blocked.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
   for (const g of document.querySelectorAll("[data-edge]")) {
     const [a, b] = g.dataset.edge.split("|");
     if (!(a in snap.status && b in snap.status)) continue;
     const infected = snap.status[a] === "zombie" && snap.status[b] === "zombie";
     g.querySelector(".road").setAttribute("class", `road ${blocked.has(g.dataset.edge) ? "blocked" : ""}`);
     g.querySelector(".road-blood").setAttribute("visibility", infected ? "visible" : "hidden");
+    g.querySelector(".road-x").setAttribute("visibility", blocked.has(g.dataset.edge) ? "visible" : "hidden");
   }
 
   // The music gets faster and darker as the campus falls.
@@ -467,6 +500,15 @@ function say(text, kind = "") {
   p.className = kind;
   p.textContent = text;
   $("log").prepend(p);
+  // Also show it in the report under the map, which stays until the next hour.
+  if (game.reportOpen) $("report-lines").appendChild(p.cloneNode(true));
+}
+
+function openReport(title) {
+  $("report-title").textContent = title;
+  $("report-lines").innerHTML = "";
+  $("report").classList.remove("hidden");
+  game.reportOpen = true;
 }
 
 let toastTimer = null;
