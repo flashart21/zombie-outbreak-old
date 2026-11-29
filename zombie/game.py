@@ -36,6 +36,7 @@ class Night:
     status: dict                                     # building -> HUMAN / INFECTED / ZOMBIE
     barricades: dict = field(default_factory=dict)   # building -> strength left
     planks: int = 0
+    medkits: int = 0                                 # consumable cure items
     hour: int = 0
     over: bool = False
     patient_zero: str = ""
@@ -56,7 +57,8 @@ def new_night(graph, seed=0, difficulty="normal", patient_zero=None, rules=None)
     status = {node: HUMAN for node in graph}
     status[start] = INFECTED if rules.get("hidden", True) else ZOMBIE
     return Night(graph=graph.copy(), rng=rng, rules=rules, status=status,
-                 planks=rules["planks"], patient_zero=start)
+                 planks=rules["planks"], medkits=rules.get("medkits", 0),
+                 patient_zero=start)
 
 
 def barricade(night, node):
@@ -90,6 +92,22 @@ def barricade(night, node):
         return "reinforced"
     night.barricades[node] = night.rules["strength"]
     return "barricaded"
+
+
+def heal(night, node):
+    """Cure an infected building, spending one medic kit. Returns a result string."""
+    if night.over:
+        return "Dawn has come."
+    if night.medkits == 0:
+        return "No medic kits left."
+    if night.status[node] == ZOMBIE:
+        return "Too late, the building has turned."
+    if night.status[node] == HUMAN:
+        return "This building is not infected."
+    # node is INFECTED
+    night.status[node] = HUMAN
+    night.medkits -= 1
+    return "cured"
 
 
 def bite_chance(night, target, boosted=None):

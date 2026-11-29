@@ -134,6 +134,16 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 @keyframes nail { 40% { transform: scale(.92); } }
 @keyframes fall { to { transform: translateY(40px) rotate(60deg); opacity: 0; } }
 @keyframes bob { 50% { transform: translateY(-3px); } }
+
+/* Cure animation — green glow flash when a building is healed */
+.building.cured .house { animation: cure 0.8s ease-out; }
+@keyframes cure {
+  0%   { filter: drop-shadow(0 0 0 #8ee59e); }
+  30%  { filter: drop-shadow(0 0 12px #8ee59e); }
+  100% { filter: drop-shadow(0 0 0 #8ee59e); }
+}
+.building.cured .body { stroke: var(--green); stroke-width: 3; }
+
 .orb { fill: #ff2a36; filter: url(#glow); }
 
 .zone-name { font-family: Creepster, cursive; font-size: 30px; fill: rgba(233,227,211,.06); letter-spacing: 4px; }

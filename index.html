@@ -25,6 +25,7 @@
     <div class="stat wide"><div class="bar"><div id="bar-fill"></div></div></div>
     <div class="stat"><span class="label">Until dawn</span><span id="clock" class="value">12h</span></div>
     <div class="stat"><span class="label">Planks</span><span id="planks" class="value wood">0</span></div>
+    <div class="stat"><span class="label">Kits</span><span id="kits" class="value wood">0</span></div>
     <button id="btn-music" class="icon-btn" title="Music on / off">🎵</button>
     <button id="btn-sound" class="icon-btn" title="All sound on / off">🔊</button>
   </header>
@@ -47,6 +48,7 @@
         <div class="actions">
           <button id="btn-next" class="primary big">Next hour ⏭ <small>(Space)</small></button>
           <button id="btn-auto" class="ghost">Auto play: off</button>
+          <button id="btn-medkit" disabled>💉 Medic Kit</button>
           <div class="actions row">
             <button id="btn-restart" class="ghost">Restart</button>
             <button id="btn-levels" class="ghost">Levels</button>
@@ -78,6 +80,10 @@
           <span><i class="sw wood"></i>Planks: zombies can't bite in, they hammer</span>
           <span><i class="sw danger"></i>Dashed: next to a zombie</span>
           <span class="ev">📻 Random events (level 3 and 4): a crowd doubles the bite risk in one building for an hour; a blocked road ✖ stops everyone, zombies too.</span>
+          <span id="guide-medkit" class="hidden">
+            <i class="sw" style="background:#8ee59e;box-shadow:0 0 6px #8ee59e"></i>
+            Syringe 💉: use a medic kit on a bitten (orange) building to save it before it turns.
+          </span>
         </div>
         </div>
         <div class="tab-page hidden-page" data-page="radio">

@@ -18,7 +18,7 @@ let campus = null;
 let nodes = {};                       // id -> building data
 const byId = {};                      // id -> SVG group
 let levels = [];                      // the campaign, from data/levels.json
-let game = { phase: "loading", level: null, snap: null, hidden: new Set(), timer: null, beat: null, busy: false };
+let game = { phase: "loading", level: null, snap: null, hidden: new Set(), timer: null, beat: null, busy: false, armed: false };
 
 const $ = (id) => document.getElementById(id);
 
@@ -268,6 +268,21 @@ function stopAuto() {
 function onBuildingClick(id) {
   if (game.phase === "over" || game.busy) return;
   Sound.start();
+  if (game.armed) {
+    // Medic-kit mode: cure the clicked building.
+    const snap = JSON.parse(api.heal_building(id));
+    game.armed = false;
+    game.snap = snap;
+    if (snap.result === "cured") {
+      pulse(byId[id], "cured");
+      Sound.cure();
+      say(`💉 Cure administered at the ${snap.buildings[id].name}. It's holding!`, "good");
+    } else {
+      toast(snap.result);
+    }
+    render();
+    return;
+  }
   const snap = JSON.parse(api.place_barricade(id));
   if (snap.result === "barricaded" || snap.result === "reinforced") {
     game.snap = snap;
@@ -283,6 +298,12 @@ function onBuildingClick(id) {
   } else {
     toast(snap.result);
   }
+}
+
+function onMedicKit() {
+  /** Toggle the medic-kit armed state and re-render. */
+  game.armed = !game.armed;
+  render();
 }
 
 function nextHour() {
@@ -470,6 +491,16 @@ function render() {
   renderMission(snap);
   $("clock").textContent = `${snap.dawn - snap.hour}h`;
   $("planks").textContent = `🪵 ${snap.planks}`;
+  $("kits").textContent = snap.medkits;
+  const kitsEnabled = snap.medkits > 0 && game.phase === "night";
+  $("btn-medkit").disabled = !kitsEnabled;
+  $("btn-medkit").style.opacity = kitsEnabled ? "1" : "0.4";
+  $("map").style.cursor = game.armed ? "crosshair" : "";
+  if (snap.medkits !== undefined && game.level.rules.medkits > 0) {
+    $("guide-medkit").classList.remove("hidden");
+  } else {
+    $("guide-medkit").classList.add("hidden");
+  }
 
   const night = game.phase === "night";
   $("btn-next").disabled = !night || game.busy;
@@ -483,6 +514,7 @@ function render() {
     : snap.hour === 0 ? "Take your time: nothing moves until you press Next hour. Spend your planks first."
     : "Red dashed buildings are next to a zombie. Protect them, then press Next hour.";
   $("hint").textContent = !night ? ""
+    : game.armed ? "Click a bitten (orange) building to cure it"
     : snap.planks === 0 ? "No planks left · press Next hour ⏭"
     : `Click = 🪵 barricade · click again = undo${breakable ? " · next hours: click = stronger" : ""} · then Next hour ⏭`;
   $("hint").classList.toggle("hidden", !night);
@@ -569,6 +601,7 @@ $("btn-levels").onclick = showLevels;
 $("btn-again").onclick = newNight;
 $("btn-close").onclick = () => $("end").classList.add("hidden");
 $("btn-play").onclick = () => { Sound.start(); $("lesson").classList.add("hidden"); };
+$("btn-medkit").onclick = onMedicKit;
 // Drag the bar between the map and the panel to resize the panel (remembered).
 try { const w = localStorage.getItem("zombieoutbreak-panel"); if (w) document.body.style.setProperty("--panel-w", w); } catch { /* no storage */ }
 $("resizer").addEventListener("pointerdown", (e) => {

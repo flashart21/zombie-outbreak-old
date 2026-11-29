@@ -92,5 +92,24 @@
   },
   "goal": 40,
   "events": true
+ },
+ {
+  "id": "the-cure",
+  "name": "5. The Cure",
+  "map": "The whole campus",
+  "lesson": "New rule: a bitten building blinks orange before it turns — use a medic kit (💉) to cure it and save those students.",
+  "buildings": "all",
+  "patient_zero": null,
+  "rules": {
+   "p": 0.45,
+   "strength": 3,
+   "planks": 3,
+   "plank_every": 2,
+   "medkits": 2,
+   "hidden": true,
+   "dawn": 10
+  },
+  "goal": 45,
+  "events": true
  }
 ]

@@ -51,6 +51,12 @@ const Sound = {
   crack() { this.noise(0.35, 2500, 0.4, "highpass"); this.tone(180, 0.3, "square", 0.08, 50); },
   radio() { this.noise(0.4, 1800, 0.12, "bandpass"); this.tone(1200, 0.05, "square", 0.03, null, 0.42); },
   plank() { this.tone(520, 0.12, "triangle", 0.15); this.tone(780, 0.18, "triangle", 0.12, null, 0.1); },
+  cure() {
+    // A rising chime: three triangle tones climbing to signal a successful cure.
+    this.tone(523, 0.18, "triangle", 0.14);
+    this.tone(784, 0.22, "triangle", 0.12, null, 0.14);
+    this.tone(1047, 0.30, "triangle", 0.10, null, 0.28);
+  },
   heartbeat(volume) { this.tone(58, 0.14, "sine", volume, 40); this.tone(52, 0.16, "sine", volume * 0.8, 38, 0.2); },
   // A human scream: a wobbly voice-like tone that rises then falls, plus breath.
   scream(delay = 0, volume = 0.09) {

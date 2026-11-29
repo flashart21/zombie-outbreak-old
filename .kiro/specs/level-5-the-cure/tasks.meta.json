@@ -1,0 +1,285 @@
+{
+  "pbtResults": {
+    "1.1 Write property test for medkits initialisation round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795954555753
+    },
+    "2.2 Write property test: heal never creates new zombies": {
+      "status": "passed",
+      "lastRunTimestamp": 1795954652403
+    },
+    "2.3 Write property test: successful heal reverts status and costs one kit": {
+      "status": "passed",
+      "lastRunTimestamp": 1795954676092
+    },
+    "2.4 Write property test: heal with zero kits is a no-op": {
+      "status": "passed",
+      "lastRunTimestamp": 1795954715541
+    },
+    "5.2 Write property test: snapshot structure round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795955188399
+    }
+  },
+  "executionHistory": {
+    "1.1 Write property test for medkits initialisation round-trip": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500491
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954503954
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954559218
+      }
+    ],
+    "2.1 Write unit tests for `heal()` in `tests/test_game.py`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500541
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954561588
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955043403
+      }
+    ],
+    "2.2 Write property test: heal never creates new zombies": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500582
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954563415
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955045299
+      }
+    ],
+    "2.3 Write property test: successful heal reverts status and costs one kit": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500624
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954565144
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955047367
+      }
+    ],
+    "2.4 Write property test: heal with zero kits is a no-op": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500660
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954566936
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955049452
+      }
+    ],
+    "3. Add the level 5 entry to `data/levels.json`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500691
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954568695
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955051499
+      }
+    ],
+    "4. Checkpoint — run the full test suite": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500719
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955053807
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955071579
+      }
+    ],
+    "5.1 Write unit test for `heal_building` in `tests/test_web_api.py`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500744
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955073841
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955193716
+      }
+    ],
+    "5.2 Write property test: snapshot structure round-trip": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500774
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955076061
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955195551
+      }
+    ],
+    "6. Add the HUD kits counter in `index.html`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500802
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955197952
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955262703
+      }
+    ],
+    "7. Add CSS for the cure animation in `web/style.css`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500831
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955199873
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955264524
+      }
+    ],
+    "8. Add `Sound.cure()` to `web/sound.js`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500858
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955202525
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955266482
+      }
+    ],
+    "9. Wire the medic-kit UI in `web/game.js`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500890
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955269465
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955558888
+      }
+    ],
+    "10. Final checkpoint — ensure all tests pass": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954500915
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955561109
+      },
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955585788
+      }
+    ],
+    "1. Add `medkits` field to `Night` and wire it in `new_night`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795954559270
+      }
+    ],
+    "2. Implement `heal(night, node)` in `zombie/game.py`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955049491
+      }
+    ],
+    "5. Expose `heal_building` in `zombie/web_api.py` and add `medkits` to `snapshot()`": [
+      {
+        "executionId": "e153cf13-0be2-49ef-9689-d57d00524720",
+        "chatSessionId": "sess_1c70ae20-fb9a-4c92-9a42-f4d6e7a40e21",
+        "timestamp": 1795955195607
+      }
+    ]
+  }
+}

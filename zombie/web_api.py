@@ -48,6 +48,12 @@ def place_barricade(node):
     return snapshot({}, None, result)
 
 
+def heal_building(node):
+    """Cure an infected building and return the updated snapshot."""
+    result = game.heal(NIGHT, node)
+    return snapshot({}, None, result)
+
+
 def next_hour():
     """Play one hour, with maybe a random event first."""
     message, boosted = game.random_event(NIGHT, EVENTS) if LEVEL.get("events") else (None, None)
@@ -69,6 +75,7 @@ def snapshot(report, message, result=None):
     star_count = game.stars(pct, LEVEL["goal"]) if NIGHT.over else None
     return json.dumps({
         "status": visible, "barricades": NIGHT.barricades, "planks": NIGHT.planks,
+        "medkits": NIGHT.medkits,
         "hour": NIGHT.hour, "over": NIGHT.over, "saved": final_saved,
         "total": total, "level": LEVEL["id"], "dawn": NIGHT.rules.get("dawn", game.DAWN),
         "goal": LEVEL["goal"], "report": report, "message": message, "result": result,

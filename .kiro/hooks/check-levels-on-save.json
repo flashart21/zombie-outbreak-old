@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check levels on save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python -m pytest -q tests/test_web_api.py tests/test_campus.py tests/test_events.py"
+      },
+      "description": "When a JSON file in data/ is saved (campus, events, levels), run the browser API tests so a broken level is caught before the game is opened.",
+      "matcher": "data/.*\\.json$",
+      "enabled": true
+    }
+  ]
+}

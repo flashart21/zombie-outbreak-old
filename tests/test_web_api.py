@@ -1,6 +1,9 @@
 import json
 
-from zombie import web_api
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from zombie import game, web_api
 
 
 def test_campus_has_every_building():
@@ -32,3 +35,51 @@ def test_a_full_night_from_the_browser_api():
 def test_tip_and_comparison():
     assert len(json.loads(web_api.tip("amphis"))) == 3
     assert len(json.loads(web_api.simulate_strategies("amphis", 0.4, 0, runs=20))) == 3
+
+
+def test_heal_building_cures_infected_and_returns_snapshot():
+    """heal_building on an INFECTED node returns result='cured' and medkits in snapshot."""
+    web_api.new_night(1, "the-cure")
+    # Advance one hour so spread may have produced INFECTED buildings.
+    web_api.next_hour()
+
+    # Find an INFECTED building; if none appeared, inject one manually.
+    infected_node = next(
+        (n for n, s in web_api.NIGHT.status.items() if s == game.INFECTED),
+        None,
+    )
+    if infected_node is None:
+        # Manually set a non-zombie node to INFECTED so the test is deterministic.
+        infected_node = next(
+            n for n, s in web_api.NIGHT.status.items() if s != game.ZOMBIE
+        )
+        web_api.NIGHT.status[infected_node] = game.INFECTED
+    web_api.NIGHT.medkits = max(web_api.NIGHT.medkits, 1)  # ensure at least one kit
+
+    snap = json.loads(web_api.heal_building(infected_node))
+
+    assert snap["result"] == "cured"
+    assert "medkits" in snap
+    assert snap["medkits"] == web_api.NIGHT.medkits
+
+
+@settings(max_examples=100)
+@given(st.integers(0, 10**6))
+def test_property_heal_building_snapshot_structure_round_trip(seed):
+    """Property 5: heal_building snapshot structure round-trip.
+
+    For any seed, calling heal_building on every node in the night must always
+    return a JSON object that contains both 'result' and 'medkits' keys, and
+    'medkits' must equal NIGHT.medkits after the call.
+
+    Validates: Requirements 4.2, 4.3
+    """
+    web_api.new_night(seed, "the-cure")
+    nodes = list(web_api.NIGHT.status)
+    for node in nodes:
+        snap = json.loads(web_api.heal_building(node))
+        assert "result" in snap, f"'result' key missing for node {node}"
+        assert "medkits" in snap, f"'medkits' key missing for node {node}"
+        assert snap["medkits"] == web_api.NIGHT.medkits, (
+            f"snapshot medkits {snap['medkits']} != NIGHT.medkits {web_api.NIGHT.medkits}"
+        )

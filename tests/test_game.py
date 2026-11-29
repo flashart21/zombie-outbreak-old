@@ -4,8 +4,8 @@ from hypothesis import strategies as st
 
 from tests.helpers import small_campus
 from zombie.campus import load_campus
-from zombie.game import (DAWN, HUMAN, INFECTED, ZOMBIE, barricade, new_night, play_hour,
-                         saved, visible_status)
+from zombie.game import (DAWN, HUMAN, INFECTED, ZOMBIE, barricade, heal, new_night,
+                         play_hour, saved, visible_status)
 
 
 def test_patient_zero_is_hidden_then_turns():
@@ -131,3 +131,174 @@ def test_stars_just_below_each_threshold():
 def test_stars_never_decreases(percent, goal, delta):
     """Validates: Requirement 9.1 — stars must be monotone in percent_saved."""
     assert stars(percent + delta, goal) >= stars(percent, goal)
+
+
+# --- medkits initialisation (Requirement 1.2, 1.3) ---
+
+def test_medkits_default_to_zero():
+    """new_night with no rules key sets medkits to 0."""
+    night = new_night(small_campus())
+    assert night.medkits == 0
+
+
+@settings(max_examples=150)
+@given(st.integers(0, 20))
+def test_medkits_init_round_trip(k):
+    """Property 1: medkits initialization round-trip.
+
+    Validates: Requirements 1.2, 1.3
+    """
+    night = new_night(small_campus(), rules={"medkits": k})
+    assert night.medkits == k
+
+
+# --- heal() unit tests (Requirements 2.1–2.5, 12.1) ---
+
+def test_heal_infected_building_succeeds():
+    """Healing an INFECTED node with kits available returns 'cured', changes status to HUMAN, decrements medkits."""
+    night = new_night(small_campus(), rules={"medkits": 2})
+    node = "a1"
+    night.status[node] = INFECTED
+    result = heal(night, node)
+    assert result == "cured"
+    assert night.status[node] == HUMAN
+    assert night.medkits == 1
+
+
+def test_heal_no_kits_returns_error_and_state_unchanged():
+    """Healing with medkits == 0 returns the error string and leaves state untouched."""
+    night = new_night(small_campus(), rules={"medkits": 0})
+    node = "a1"
+    night.status[node] = INFECTED
+    before_status = dict(night.status)
+    result = heal(night, node)
+    assert result == "No medic kits left."
+    assert night.status == before_status
+    assert night.medkits == 0
+
+
+def test_heal_zombie_building_returns_error_and_state_unchanged():
+    """Healing a ZOMBIE node returns the correct error and leaves state untouched."""
+    night = new_night(small_campus(), rules={"medkits": 3})
+    node = "a1"
+    night.status[node] = ZOMBIE
+    before_status = dict(night.status)
+    result = heal(night, node)
+    assert result == "Too late, the building has turned."
+    assert night.status == before_status
+    assert night.medkits == 3
+
+
+def test_heal_human_building_returns_error_and_state_unchanged():
+    """Healing a HUMAN node returns the correct error and leaves state untouched."""
+    night = new_night(small_campus(), rules={"medkits": 1})
+    node = "a2"
+    # a2 starts as HUMAN (only patient zero is INFECTED/ZOMBIE at start)
+    assert night.status[node] == HUMAN
+    before_status = dict(night.status)
+    result = heal(night, node)
+    assert result == "This building is not infected."
+    assert night.status == before_status
+    assert night.medkits == 1
+
+
+def test_heal_after_dawn_returns_error_and_state_unchanged():
+    """Healing after night.over is True returns 'Dawn has come.' and leaves state untouched."""
+    night = new_night(small_campus(), rules={"medkits": 2})
+    night.over = True
+    node = "a1"
+    night.status[node] = INFECTED
+    before_status = dict(night.status)
+    result = heal(night, node)
+    assert result == "Dawn has come."
+    assert night.status == before_status
+    assert night.medkits == 2
+
+
+# --- Property 2: Successful heal reverts status and costs one kit (Requirement 2.1) ---
+
+@settings(max_examples=150)
+@given(
+    seed=st.integers(0, 10**6),
+    k=st.integers(1, 10),
+)
+def test_heal_reverts_infected_and_costs_one_kit(seed, k):
+    """Property 2: Successful heal reverts status and costs one kit.
+
+    For any Night with medkits >= 1 and an INFECTED node, heal must
+    return 'cured', set the node back to HUMAN, and decrement medkits by 1.
+
+    Validates: Requirements 2.1
+    """
+    night = new_night(small_campus(), seed=seed)
+    night.over = False
+    night.medkits = k
+
+    # Pick the first node from the status map and force it to INFECTED.
+    node = sorted(night.status)[0]
+    night.status[node] = INFECTED
+
+    result = heal(night, node)
+
+    assert result == "cured"
+    assert night.status[node] == HUMAN
+    assert night.medkits == k - 1
+
+
+# --- Property 3: Heal with zero kits is a no-op (Requirement 2.2) ---
+
+@settings(max_examples=150)
+@given(seed=st.integers(0, 10**6))
+def test_heal_zero_kits_is_noop(seed):
+    """Property 3: Heal with zero kits is a no-op.
+
+    For any Night with medkits == 0 and any node, heal must return
+    'No medic kits left.' and leave night.status and night.medkits unchanged.
+
+    Validates: Requirements 2.2
+    """
+    night = new_night(small_campus(), seed=seed)
+    night.medkits = 0
+
+    for node in sorted(night.status):
+        status_before = dict(night.status)
+        result = heal(night, node)
+        assert result == "No medic kits left."
+        assert night.status == status_before
+        assert night.medkits == 0
+
+
+# --- Property 4: heal never creates new zombies (Requirements 2.6, 12.2) ---
+
+def _zombie_count(night) -> int:
+    """Return the number of buildings with ZOMBIE status."""
+    return sum(1 for s in night.status.values() if s == ZOMBIE)
+
+
+@settings(max_examples=150)
+@given(
+    seed=st.integers(0, 10**6),
+    medkits=st.integers(0, 5),
+    over=st.booleans(),
+)
+def test_heal_never_creates_new_zombies(seed, medkits, over):
+    """Property 4: heal never creates new zombies.
+
+    For any Night configuration and any node, calling heal must not
+    increase the ZOMBIE building count.
+
+    Validates: Requirements 2.6, 12.2
+    """
+    night = new_night(small_campus(), seed=seed)
+    night.medkits = medkits
+    night.over = over
+
+    # Pick a node from the night's status map; skip if the graph is empty.
+    nodes = sorted(night.status)
+    for node in nodes:
+        zombies_before = _zombie_count(night)
+        heal(night, node)
+        assert _zombie_count(night) <= zombies_before, (
+            f"heal({node!r}) increased zombie count from "
+            f"{zombies_before} to {_zombie_count(night)}"
+        )
