@@ -60,7 +60,12 @@ tests/               unit tests + property-based tests (hypothesis)
 
 ## How we used Kiro
 
-_To be written by the team: spec-driven development (`.kiro/specs/`), steering rules (`.kiro/steering/`), hooks, and what we learned._
+- We wrote the spec first in `.kiro/specs/zombie-outbreak/`: requirements, a design document with correctness properties, and a task list. That spec was the reference for the whole project.
+- As the game changed from a Streamlit dashboard to a turn-based browser game, we updated the spec to match; the design document and task list stayed in sync with the actual code.
+- Steering rules in `.kiro/steering/project.md` enforced a consistent standard throughout: Python 3.11+, no extra dependencies, short functions with docstrings, and a test for every new function.
+- An agent hook in `.kiro/hooks` runs `pytest` automatically every time a Python file under `zombie/` or `tests/` is saved, so regressions surfaced immediately.
+- Kiro implemented spec tasks 10.1 and 10.2: first the star-score function in Python, with a Hypothesis property test checking the thresholds; then the wiring into `zombie/web_api.py` and the browser UI.
+- Most of the game code (the graph model, the turn engine, the four levels, the science panel, the SVG renderer, the Web Audio generation) was written with another AI assistant and reviewed by us. Kiro's role was the spec-driven workflow, the hook setup, and task 10.
 
 ## License
 

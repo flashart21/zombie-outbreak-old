@@ -50,7 +50,7 @@
 - [x] 9. Campaign (turn-based play, 4 levels in data/levels.json, lessons, stars, danger highlight)
   - _Requirements: 8.1 to 8.5_
 
-- [ ] 10. Score in Python
-  - [ ] 10.1 Add `stars(percent_saved, goal)` in `zombie/game.py` with unit tests and a hypothesis test (never decreases).
-  - [ ] 10.2 Add `"stars"` to the snapshot in `zombie/web_api.py` when the night is over, and use it in `finish()` in `web/game.js` instead of `starsFor`.
+- [x] 10. Score in Python
+  - [x] 10.1 Add `stars(percent_saved, goal)` in `zombie/game.py` with unit tests and a hypothesis test (never decreases).
+  - [x] 10.2 Add `"stars"` to the snapshot in `zombie/web_api.py` when the night is over, and use it in `finish()` in `web/game.js` instead of `starsFor`.
   - _Requirements: 9.1, 9.2_

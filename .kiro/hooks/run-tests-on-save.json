@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python -m pytest -q"
+      },
+      "description": "When a Python file in zombie/ or tests/ is saved, run pytest so a broken rule is caught right away.",
+      "matcher": "(zombie|tests)/.*\\.py$",
+      "enabled": true
+    }
+  ]
+}

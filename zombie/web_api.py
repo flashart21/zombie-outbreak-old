@@ -59,14 +59,21 @@ def next_hour():
 def snapshot(report, message, result=None):
     removed = [list(e) for e in MAP.edges if not NIGHT.graph.has_edge(*e)]
     visible = game.visible_status(NIGHT)
-    saved = sum(MAP.nodes[n]["students"] for n, s in visible.items() if s != game.ZOMBIE)
+    final_saved = game.saved(NIGHT) if NIGHT.over else sum(
+        MAP.nodes[n]["students"] for n, s in visible.items() if s != game.ZOMBIE
+    )
     total = sum(MAP.nodes[n]["students"] for n in MAP)
+    # Compute stars from Python when the night is over so the browser uses the
+    # authoritative rule (Requirement 9.2).
+    pct = round(100 * final_saved / total) if total else 0
+    star_count = game.stars(pct, LEVEL["goal"]) if NIGHT.over else None
     return json.dumps({
         "status": visible, "barricades": NIGHT.barricades, "planks": NIGHT.planks,
-        "hour": NIGHT.hour, "over": NIGHT.over, "saved": saved if not NIGHT.over else game.saved(NIGHT),
+        "hour": NIGHT.hour, "over": NIGHT.over, "saved": final_saved,
         "total": total, "level": LEVEL["id"], "dawn": NIGHT.rules.get("dawn", game.DAWN),
         "goal": LEVEL["goal"], "report": report, "message": message, "result": result,
         "blocked": removed, "patient_zero": NIGHT.patient_zero if NIGHT.hour > 0 or not NIGHT.rules.get("hidden", True) else None,
+        "stars": star_count,
     })
 
 

@@ -345,7 +345,9 @@ function finish() {
   render();
   const { saved, total, hour, dawn, goal } = game.snap;
   const pct = Math.round((100 * saved) / total);
-  const stars = starsFor(pct, goal);
+  // Use the star count computed by Python (Requirement 9.2); fall back to the
+  // local starsFor only if the snapshot is missing the field (shouldn't happen).
+  const stars = game.snap.stars ?? starsFor(pct, goal);
   const index = levels.indexOf(game.level);
   if (stars) saveStars(game.level.id, stars);
   stars ? Sound.win() : Sound.lose();

@@ -89,3 +89,45 @@ def test_level_rules_visible_start_short_night_unbreakable():
     while not night.over:
         play_hour(night)
     assert night.hour <= 3 and night.barricades["a1"] == 1 and night.status["a1"] == HUMAN
+
+
+# --- stars() ---
+
+from zombie.game import stars
+
+
+def test_stars_below_goal():
+    assert stars(49, 50) == 0
+
+
+def test_stars_at_goal():
+    assert stars(50, 50) == 1
+
+
+def test_stars_at_goal_plus_15():
+    assert stars(65, 50) == 2
+
+
+def test_stars_at_goal_plus_30():
+    assert stars(80, 50) == 3
+
+
+def test_stars_well_above_goal():
+    assert stars(100, 50) == 3
+
+
+def test_stars_just_below_each_threshold():
+    # one below each boundary
+    assert stars(49, 50) == 0
+    assert stars(64, 50) == 1
+    assert stars(79, 50) == 2
+
+
+@given(
+    percent=st.floats(0, 100, allow_nan=False, allow_infinity=False),
+    goal=st.floats(0, 70, allow_nan=False, allow_infinity=False),
+    delta=st.floats(0, 100, allow_nan=False, allow_infinity=False),
+)
+def test_stars_never_decreases(percent, goal, delta):
+    """Validates: Requirement 9.1 — stars must be monotone in percent_saved."""
+    assert stars(percent + delta, goal) >= stars(percent, goal)

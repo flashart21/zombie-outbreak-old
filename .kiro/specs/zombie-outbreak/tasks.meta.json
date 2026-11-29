@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "10.1 Add `stars(percent_saved, goal)` in `zombie/game.py` with unit tests and a hypothesis test (never decreases).": [
+      {
+        "executionId": "72009368-3a94-4a34-8a44-dc181f0b0e36",
+        "chatSessionId": "sess_0f73d57f-bbd2-44a5-8a5e-a42b70f305f5",
+        "timestamp": 1795953142404
+      },
+      {
+        "executionId": "72009368-3a94-4a34-8a44-dc181f0b0e36",
+        "chatSessionId": "sess_0f73d57f-bbd2-44a5-8a5e-a42b70f305f5",
+        "timestamp": 1795953183704
+      }
+    ],
+    "10.2 Add `\"stars\"` to the snapshot in `zombie/web_api.py` when the night is over, and use it in `finish()` in `web/game.js` instead of `starsFor`.": [
+      {
+        "executionId": "86d7f6fa-8a3b-45be-8e27-c133a110f607",
+        "chatSessionId": "sess_7765eaab-07d3-4f7c-a3cf-027861baa5a5",
+        "timestamp": 1795953207810
+      },
+      {
+        "executionId": "86d7f6fa-8a3b-45be-8e27-c133a110f607",
+        "chatSessionId": "sess_7765eaab-07d3-4f7c-a3cf-027861baa5a5",
+        "timestamp": 1795953274796
+      }
+    ],
+    "10. Score in Python": [
+      {
+        "executionId": "86d7f6fa-8a3b-45be-8e27-c133a110f607",
+        "chatSessionId": "sess_7765eaab-07d3-4f7c-a3cf-027861baa5a5",
+        "timestamp": 1795953274864
+      }
+    ]
+  }
+}

@@ -205,3 +205,21 @@ def random_event(night, events, chance=0.25):
             night.graph.remove_edge(a, b)
             return event["text"].format(a=names[a]["name"], b=names[b]["name"]), None
     return None, None
+
+
+def stars(percent_saved, goal):
+    """Return 0–3 stars based on how far above the level goal the player scored.
+
+    Thresholds:
+      - 0 stars: percent_saved < goal
+      - 1 star:  goal       <= percent_saved < goal + 15
+      - 2 stars: goal + 15  <= percent_saved < goal + 30
+      - 3 stars: percent_saved >= goal + 30
+    """
+    if percent_saved >= goal + 30:
+        return 3
+    if percent_saved >= goal + 15:
+        return 2
+    if percent_saved >= goal:
+        return 1
+    return 0
