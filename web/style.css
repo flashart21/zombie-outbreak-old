@@ -208,6 +208,18 @@ button.big small { opacity: .65; font-weight: 400; }
 .lightning.on { animation: strike 1.1s ease-out; }
 @keyframes strike { 0% { opacity: 0; } 4% { opacity: 1; } 10% { opacity: .1; } 16% { opacity: .8; } 100% { opacity: 0; } }
 
+/* Tabs under the controls: everything fits without scrolling */
+.tabs-card { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+.panel .tabs .tab { padding: 7px 2px; font-size: .78rem; background: transparent; border-color: var(--line); position: relative; }
+.panel .tabs .tab.active { border-color: var(--blood); background: #2a0d12; color: #fff; }
+.tab-page { overflow-y: auto; min-height: 0; flex: 1; }
+.hidden-page { display: none; }
+.tab-page > button { margin-top: 6px; }
+#report-lines { max-height: 190px; overflow-y: auto; }
+.tab-page .log { max-height: none; }
+.dot { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--blood); }
+
 /* Overlays */
 .overlay { overflow-y: auto; position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;
            background: radial-gradient(circle, rgba(40,4,8,.85), rgba(0,0,0,.96)); transition: opacity .6s; }

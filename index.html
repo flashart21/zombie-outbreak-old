@@ -56,13 +56,13 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>Radio</h2>
-        <div id="log" class="log"></div>
-      </div>
-
-      <div class="card">
-        <h2>What you see</h2>
+      <div class="card tabs-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="guide" role="tab">📖 Guide</button>
+          <button class="tab" data-tab="radio" role="tab">📻 Radio <span id="radio-dot" class="dot hidden"></span></button>
+          <button class="tab" data-tab="science" role="tab">🧪 Science</button>
+        </div>
+        <div class="tab-page" data-page="guide">
         <div class="legend">
           <span><i class="sw human"></i>Lights on: humans inside</span>
           <span><i class="sw bitten"></i>Orange, blinking: bitten, turns next hour</span>
@@ -71,14 +71,16 @@
           <span><i class="sw danger"></i>Dashed: next to a zombie</span>
           <span class="ev">📻 Random events (level 3 and 4): a crowd doubles the bite risk in one building for an hour; a blocked road ✖ stops everyone, zombies too.</span>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>The science</h2>
-        <p class="small-text">The campus is a graph. Some buildings sit on many shortest paths between others: their <b>betweenness centrality</b> is high.</p>
+        </div>
+        <div class="tab-page hidden-page" data-page="radio">
+        <div id="log" class="log"></div>
+        </div>
+        <div class="tab-page hidden-page" data-page="science">
+        <p class="small-text">The campus is a graph. Some buildings sit on many shortest paths between others: their <b>betweenness centrality</b> is high. Barricading them early cuts the campus in pieces.</p>
         <button id="btn-tip" class="ghost">Show the 3 most central buildings</button>
         <button id="btn-compare" class="ghost">Simulate 100 nights per strategy</button>
         <div id="compare" class="compare"></div>
+        </div>
       </div>
     </aside>
   </main>

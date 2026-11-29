@@ -500,6 +500,7 @@ function say(text, kind = "") {
   p.className = kind;
   p.textContent = text;
   $("log").prepend(p);
+  if (!document.querySelector('.tab[data-tab="radio"]').classList.contains("active")) $("radio-dot").classList.remove("hidden");
   // Also show it in the report under the map, which stays until the next hour.
   if (game.reportOpen) $("report-lines").appendChild(p.cloneNode(true));
 }
@@ -554,6 +555,13 @@ $("btn-levels").onclick = showLevels;
 $("btn-again").onclick = newNight;
 $("btn-close").onclick = () => $("end").classList.add("hidden");
 $("btn-play").onclick = () => { Sound.start(); $("lesson").classList.add("hidden"); };
+for (const tab of document.querySelectorAll(".tab")) {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
+    document.querySelectorAll(".tab-page").forEach((p) => p.classList.toggle("hidden-page", p.dataset.page !== tab.dataset.tab));
+    if (tab.dataset.tab === "radio") $("radio-dot").classList.add("hidden");
+  };
+}
 $("btn-tip").onclick = showTip;
 $("btn-compare").onclick = runComparison;
 $("btn-sound").onclick = () => { Sound.muted = !Sound.muted; $("btn-sound").textContent = Sound.muted ? "🔇" : "🔊"; Music.refresh(); };
