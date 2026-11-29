@@ -413,6 +413,9 @@ function render() {
     g.querySelector(".road-blood").setAttribute("visibility", infected ? "visible" : "hidden");
   }
 
+  // The music gets faster and darker as the campus falls.
+  Music.setTension(game.phase === "night" ? zombieShare() * 2 : 0);
+
   // Night slowly turns into dawn.
   const progress = snap.hour / snap.dawn;
   $("dawn").setAttribute("opacity", (progress * 0.9).toFixed(2));
@@ -427,6 +430,7 @@ function render() {
 
   const night = game.phase === "night";
   $("btn-next").disabled = !night || game.busy;
+  $("btn-next").classList.toggle("ready", night && snap.planks === 0 && !game.timer);
   $("btn-auto").disabled = !night;
   $("btn-auto").textContent = `Auto play: ${game.timer ? "on" : "off"}`;
   $("btn-auto").classList.toggle("on", !!game.timer);
@@ -503,7 +507,8 @@ $("btn-close").onclick = () => $("end").classList.add("hidden");
 $("btn-play").onclick = () => { Sound.start(); $("lesson").classList.add("hidden"); };
 $("btn-tip").onclick = showTip;
 $("btn-compare").onclick = runComparison;
-$("btn-sound").onclick = () => { Sound.muted = !Sound.muted; $("btn-sound").textContent = Sound.muted ? "🔇" : "🔊"; };
+$("btn-sound").onclick = () => { Sound.muted = !Sound.muted; $("btn-sound").textContent = Sound.muted ? "🔇" : "🔊"; Music.refresh(); };
+$("btn-music").onclick = () => { Sound.start(); Music.on = !Music.on; $("btn-music").classList.toggle("off", !Music.on); Music.refresh(); };
 document.addEventListener("keydown", (e) => {
   if (e.code !== "Space" || document.querySelector(".overlay:not(.hidden)")) return;
   e.preventDefault();

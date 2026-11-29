@@ -55,3 +55,128 @@ const Sound = {
   win() { [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.8, "triangle", 0.12, null, i * 0.18)); },
   lose() { [220, 196, 165, 110].forEach((f, i) => this.tone(f, 1.0, "sawtooth", 0.08, null, i * 0.3)); this.growl(); },
 };
+
+// Background music, also made live: a dark drone, a music-box melody in a minor
+// key with an echo, and whispers. It speeds up when more of the campus is lost.
+const Music = {
+  on: true,
+  started: false,
+  tension: 0,
+  step: 0,
+  nextTime: 0,
+  // A minor with a raised 7th (G#): the classic "creepy music box" sound.
+  melody: [69, 72, 76, 81, 80, 76, 72, 71, 69, 72, 75, 76, 74, 71, 68, 69,
+           64, 69, 72, 71, 68, 71, 74, 72, 69, 65, 64, 68, 71, 69, null, null],
+
+  start() {
+    const ctx = Sound.ctx;
+    if (this.started || !ctx) return;
+    this.started = true;
+    this.out = ctx.createGain();
+    this.out.gain.value = this.on && !Sound.muted ? 0.5 : 0;
+    this.out.connect(ctx.destination);
+
+    // Drone: two detuned low saws through a slowly breathing low-pass filter.
+    this.filter = ctx.createBiquadFilter();
+    this.filter.type = "lowpass";
+    this.filter.frequency.value = 180;
+    const droneGain = ctx.createGain();
+    droneGain.gain.value = 0.11;
+    for (const f of [55, 55.6, 82.4]) {
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = f;
+      o.connect(this.filter);
+      o.start();
+    }
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = 0.08;
+    depth.gain.value = 90;
+    lfo.connect(depth).connect(this.filter.frequency);
+    lfo.start();
+    this.filter.connect(droneGain).connect(this.out);
+
+    // Echo for the music box.
+    this.delay = ctx.createDelay(1);
+    this.delay.delayTime.value = 0.42;
+    const feedback = ctx.createGain();
+    feedback.gain.value = 0.38;
+    this.delay.connect(feedback).connect(this.delay);
+    this.delay.connect(this.out);
+
+    this.nextTime = ctx.currentTime + 0.3;
+    this.timer = setInterval(() => this.schedule(), 100);
+  },
+
+  // Plan the next notes a little ahead of time, so the rhythm stays steady.
+  schedule() {
+    const ctx = Sound.ctx;
+    const beat = 0.62 - 0.28 * this.tension;
+    while (this.nextTime < ctx.currentTime + 0.3) {
+      const note = this.melody[this.step % this.melody.length];
+      if (note) this.bell(440 * 2 ** ((note - 69) / 12), this.nextTime);
+      // A heavy low pulse every 4 notes once things get bad.
+      if (this.step % 4 === 0 && this.tension > 0.15) this.pulse(this.nextTime);
+      if (this.step % 64 === 40) this.whisper(this.nextTime);
+      this.step++;
+      this.nextTime += beat;
+    }
+    this.filter.frequency.setTargetAtTime(180 + 500 * this.tension, ctx.currentTime, 2);
+  },
+
+  bell(freq, t) {
+    const ctx = Sound.ctx;
+    for (const [mult, vol] of [[1, 0.09], [2, 0.03], [3.01, 0.015]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = mult === 1 ? "triangle" : "sine";
+      o.frequency.value = freq * mult;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      o.connect(g);
+      g.connect(this.out);
+      g.connect(this.delay);
+      o.start(t);
+      o.stop(t + 1.7);
+    }
+  },
+
+  pulse(t) {
+    const ctx = Sound.ctx;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(70, t);
+    o.frequency.exponentialRampToValueAtTime(35, t + 0.4);
+    g.gain.setValueAtTime(0.25 * this.tension, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    o.connect(g).connect(this.out);
+    o.start(t);
+    o.stop(t + 0.5);
+  },
+
+  // Two high detuned tones that swell and fade: a ghostly choir.
+  whisper(t) {
+    const ctx = Sound.ctx;
+    for (const f of [1244, 1318]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.025, t + 1.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+      o.connect(g);
+      g.connect(this.delay);
+      o.start(t);
+      o.stop(t + 4.1);
+    }
+  },
+
+  setTension(value) { this.tension = Math.max(0, Math.min(1, value)); },
+
+  refresh() {
+    if (!this.out) return;
+    this.out.gain.setTargetAtTime(this.on && !Sound.muted ? 0.5 : 0, Sound.ctx.currentTime, 0.3);
+  },
+};
+
+// Starting the sound also starts the music (browsers only allow it after a click).
+const _soundStart = Sound.start.bind(Sound);
+Sound.start = function () { _soundStart(); Music.start(); };

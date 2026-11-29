@@ -19,7 +19,7 @@ It is **turn-based**: nothing moves until you press **Next hour** (or Space), so
 | 3. Patient Zero | Whole campus (21) | Patient zero is hidden; a bitten building glows orange for one hour, random events | 50% |
 | 4. Nightmare | Whole campus (21) | Faster spread, fewer planks, 12 hours | 40% |
 
-Reach the goal for 1 star, goal +15 for 2 stars, goal +30 for 3 stars. A star unlocks the next level. Buildings next to a zombie get a red dashed outline, so you always know where the danger is. Bites travel along the roads, buildings shake when they turn, and the sounds (growls, hammering, heartbeat, radio) are generated live with the Web Audio API.
+Reach the goal for 1 star, goal +15 for 2 stars, goal +30 for 3 stars. A star unlocks the next level. Buildings next to a zombie get a red dashed outline, so you always know where the danger is. Bites travel along the roads, buildings shake when they turn, and the sounds and the background music (a dark drone and a creepy music box that speeds up as the campus falls) are generated live with the Web Audio API, with no audio files.
 
 **The science panel** shows the buildings with the highest *betweenness centrality* (the ones most shortest paths go through) and runs 100 Monte Carlo outbreaks per quarantine strategy (no quarantine, 3 random buildings, 3 most central buildings).
 
