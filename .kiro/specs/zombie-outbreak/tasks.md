@@ -45,7 +45,7 @@
   - [ ] 8.1 README in English: what it is, how to run it, how Kiro was used.
   - [ ] 8.2 Deploy on GitHub Pages (free) to get a public URL.
   - [ ] 8.3 Demo video under 3 minutes, in English, on YouTube.
-  - [ ] 8.4 Submit on Devpost before 4 December, 23:00 Morocco time.
+  - [ ] 8.4 Submit on Devpost before 4 December, 22:00 Morocco time (14:00 PT).
 
 - [x] 9. Campaign (turn-based play, 4 levels in data/levels.json, lessons, stars, danger highlight)
   - _Requirements: 8.1 to 8.5_
