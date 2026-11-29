@@ -157,8 +157,30 @@ button:disabled { opacity: .35; cursor: not-allowed; }
         background: rgba(0,0,0,.65); padding: 6px 12px; border-radius: 8px; font-size: .8rem; }
 .hidden { opacity: 0; pointer-events: none; }
 
+/* Turn-based controls, danger marks, levels */
+button.big { padding: 12px 10px !important; font-size: 1rem; }
+button.big small { opacity: .65; font-weight: 400; }
+#btn-auto.on { border-color: var(--human); color: var(--human); }
+.building.danger .body { stroke: var(--blood); stroke-width: 3; stroke-dasharray: 5 4; animation: march 1s linear infinite; }
+.building.danger .name { fill: #ffb0b0; }
+@keyframes march { to { stroke-dashoffset: -18; } }
+.building.offmap, .offmap { display: none; }
+.no-strength .pips { display: none; }
+.label b { color: var(--bone); }
+.wide { max-width: 640px; }
+.level-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.level-card { text-align: left; padding: 14px !important; display: grid; gap: 4px; }
+.level-card .lv-name { font-family: Creepster, cursive; font-size: 1.35rem; letter-spacing: 1px; color: var(--blood); }
+.level-card .lv-map { font-size: .78rem; color: var(--muted); }
+.level-card .lv-stars { font-size: 1.1rem; letter-spacing: 3px; }
+.lesson-text { font-family: 'Special Elite', monospace; font-size: 1.05rem !important; }
+.goal { color: var(--green); font-weight: 600; }
+.stars, .lv-stars { color: var(--human); text-shadow: 0 0 12px rgba(255,211,107,.5); }
+.stars { font-size: 2.4rem; letter-spacing: 8px; margin: 6px 0 14px; }
+.small-btn { margin-top: 8px; font-size: .8rem; padding: 6px !important; }
+
 /* Overlays */
-.overlay { position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;
+.overlay { overflow-y: auto; position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;
            background: radial-gradient(circle, rgba(40,4,8,.85), rgba(0,0,0,.96)); transition: opacity .6s; }
 .loading-box, .end-box { text-align: center; padding: 34px; max-width: 520px; }
 .flicker-text { font-family: 'Special Elite', monospace; color: var(--muted); animation: flicker 3s infinite; }
@@ -177,5 +199,6 @@ button:disabled { opacity: .35; cursor: not-allowed; }
   body { overflow: auto; }
   .layout { height: auto; grid-template-columns: 1fr; }
   .board { aspect-ratio: 1000 / 720; }
+  .level-list { grid-template-columns: 1fr; }
   .hud { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 10px; }
 }

@@ -41,13 +41,19 @@ class Night:
     patient_zero: str = ""
 
 
-def new_night(graph, seed=0, difficulty="normal", patient_zero=None):
-    """Start a night: one hidden infected building, everyone else human."""
+def new_night(graph, seed=0, difficulty="normal", patient_zero=None, rules=None):
+    """Start a night. Everyone is human except patient zero.
+
+    `rules` (used by the campaign levels) can override the difficulty:
+    p, strength, planks, plank_every, plus optional
+    hidden (patient zero starts hidden, default True), dawn (hours, default 12)
+    and break_chance (default 0.5; 0 = unbreakable barricades).
+    """
     rng = random.Random(seed)
-    rules = DIFFICULTY[difficulty]
+    rules = {**DIFFICULTY[difficulty], **(rules or {})}
     start = patient_zero or rng.choice(sorted(graph))
     status = {node: HUMAN for node in graph}
-    status[start] = INFECTED
+    status[start] = INFECTED if rules.get("hidden", True) else ZOMBIE
     return Night(graph=graph.copy(), rng=rng, rules=rules, status=status,
                  planks=rules["planks"], patient_zero=start)
 
@@ -107,7 +113,7 @@ def play_hour(night, boosted=None):
             blocker = node if node in night.barricades else neighbour if neighbour in night.barricades else None
             if blocker:
                 report["attacks"].append([node, neighbour])
-                if night.rng.random() < BREAK_CHANCE:
+                if night.rng.random() < night.rules.get("break_chance", BREAK_CHANCE):
                     night.barricades[blocker] -= 1
                     if night.barricades[blocker] <= 0:
                         del night.barricades[blocker]
@@ -125,7 +131,7 @@ def play_hour(night, boosted=None):
         night.planks += 1
         report["new_planks"] = 1
 
-    if night.hour >= DAWN or not threat_left(night):
+    if night.hour >= night.rules.get("dawn", DAWN) or not threat_left(night):
         finish(night)
     return report
 

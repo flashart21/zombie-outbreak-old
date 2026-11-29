@@ -8,15 +8,22 @@ Built for the [Kiroween 2026](https://kiroween.devpost.com/) hackathon, **Costum
 
 A survival game on top of a real epidemic model. The campus (inspired by INPT, Rabat) is a graph: 21 buildings are nodes, 28 roads are edges.
 
-- **Patient zero is hidden.** A bitten building looks orange for one hour, then turns into a zombie building.
-- **Each hour**, every zombie building tries to bite its healthy neighbours. Bigger crowds are bitten faster.
-- **Click a building to barricade it** (1 plank), click again to reinforce it. Zombies hammer barricades and weak ones break.
-- **Planks are scarce**: a few at the start, then one more every 2 or 3 hours. Survive 12 hours until dawn.
-- Bites travel along the roads, buildings shake when they turn, and the sounds (growls, hammering, heartbeat, radio) are generated live with the Web Audio API.
+It is **turn-based**: nothing moves until you press **Next hour** (or Space), so you have time to think. An optional *Auto play* plays one hour every 4 seconds.
+
+**A campaign of 4 levels** teaches the rules one at a time, each on its own part of the campus:
+
+| Level | Map | New rule | Goal |
+|---|---|---|---|
+| 1. First Bite | Library wing (9 buildings) | Zombies bite their neighbours; a barricade stops them | 60% |
+| 2. Hold the Doors | Dorms and dining hall (10) | Zombies hammer barricades; click again to reinforce | 55% |
+| 3. Patient Zero | Whole campus (21) | Patient zero is hidden; a bitten building glows orange for one hour, random events | 50% |
+| 4. Nightmare | Whole campus (21) | Faster spread, fewer planks, 12 hours | 40% |
+
+Reach the goal for 1 star, goal +15 for 2 stars, goal +30 for 3 stars. A star unlocks the next level. Buildings next to a zombie get a red dashed outline, so you always know where the danger is. Bites travel along the roads, buildings shake when they turn, and the sounds (growls, hammering, heartbeat, radio) are generated live with the Web Audio API.
 
 **The science panel** shows the buildings with the highest *betweenness centrality* (the ones most shortest paths go through) and runs 100 Monte Carlo outbreaks per quarantine strategy (no quarantine, 3 random buildings, 3 most central buildings).
 
-The difficulty was tuned with simulated players over 300 nights each (Normal: a passive player saves about 3% of the students, a careful one about 65%).
+Each level was tuned with simulated players over 300 nights. A careful bot wins level 1 every time, level 2 about 80% of the time, level 3 about 65% and level 4 about 30%. A passive player almost never wins.
 
 ## Play it
 
@@ -38,8 +45,9 @@ pytest
 
 ```
 index.html           the game page
-web/game.js          draws the campus (SVG) and handles clicks
+web/game.js          draws the campus (SVG), the levels and handles clicks
 web/style.css        the haunted look
+data/levels.json     the 4 levels: buildings, rules, lesson, goal
 zombie/campus.py     load the campus graph from data/campus.json
 zombie/game.py       the night game: hidden infection, barricades, planks, dawn
 zombie/simulation.py the base outbreak model used by the science panel

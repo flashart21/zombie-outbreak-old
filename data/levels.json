@@ -1,0 +1,96 @@
+[
+ {
+  "id": "first-bite",
+  "name": "1. First Bite",
+  "map": "Library wing",
+  "lesson": "A zombie is loose in the Video-Conference Room. Each hour it bites the buildings next to it. Click a building to barricade it: zombies cannot get through.",
+  "buildings": [
+   "visio",
+   "formation_continue",
+   "laboratoires",
+   "cedoc",
+   "bibliotheque",
+   "centre_info",
+   "salles_cours",
+   "labo_langues",
+   "amphis"
+  ],
+  "patient_zero": "visio",
+  "rules": {
+   "p": 0.6,
+   "strength": 3,
+   "planks": 2,
+   "plank_every": 2,
+   "dawn": 6,
+   "hidden": false,
+   "break_chance": 0
+  },
+  "goal": 60,
+  "events": false
+ },
+ {
+  "id": "hold-the-doors",
+  "name": "2. Hold the Doors",
+  "map": "Dorms and dining hall",
+  "lesson": "New rule: zombies hammer barricades. The squares above a roof show its strength. Click a barricaded building again to reinforce it.",
+  "buildings": [
+   "kiosque",
+   "cafeteria",
+   "restaurant",
+   "foyer",
+   "infirmerie",
+   "residence_1",
+   "residence_2",
+   "residence_3",
+   "gymnase",
+   "terrains"
+  ],
+  "patient_zero": "gymnase",
+  "rules": {
+   "p": 0.5,
+   "strength": 2,
+   "planks": 2,
+   "plank_every": 2,
+   "dawn": 8,
+   "hidden": false
+  },
+  "goal": 55,
+  "events": false
+ },
+ {
+  "id": "patient-zero",
+  "name": "3. Patient Zero",
+  "map": "The whole campus",
+  "lesson": "New rule: nobody knows where it starts. A bitten building glows orange for one hour, then turns. Watch the radio.",
+  "buildings": "all",
+  "patient_zero": null,
+  "rules": {
+   "p": 0.4,
+   "strength": 3,
+   "planks": 3,
+   "plank_every": 2,
+   "dawn": 10,
+   "hidden": true
+  },
+  "goal": 50,
+  "events": true
+ },
+ {
+  "id": "nightmare",
+  "name": "4. Nightmare",
+  "map": "The whole campus",
+  "lesson": "Everything at once, faster, for 12 hours. Good luck.",
+  "buildings": "all",
+  "patient_zero": null,
+  "rules": {
+   "p": 0.55,
+   "strength": 3,
+   "planks": 2,
+   "plank_every": 2,
+   "dawn": 12,
+   "hidden": true
+  },
+  "goal": 40,
+  "events": true
+ }
+]

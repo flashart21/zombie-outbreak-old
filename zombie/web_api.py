@@ -13,8 +13,12 @@ from zombie.strategy import advice, compare
 
 GRAPH = load_campus("data/campus.json")
 EVENTS = load_events("data/events.json")
+with open("data/levels.json", encoding="utf-8") as f:
+    LEVELS = {level["id"]: level for level in json.load(f)}
 TOTAL = sum(GRAPH.nodes[n]["students"] for n in GRAPH)
 NIGHT = None
+LEVEL = None      # the level being played
+MAP = GRAPH       # the part of the campus used by this level
 
 
 def campus():
@@ -24,10 +28,17 @@ def campus():
                        "total": TOTAL, "dawn": game.DAWN})
 
 
-def new_night(seed, difficulty):
-    """Start a new night with a hidden patient zero."""
-    global NIGHT
-    NIGHT = game.new_night(GRAPH, seed, difficulty)
+def levels():
+    """The campaign: name, map, lesson, goal and rules of each level."""
+    return json.dumps(list(LEVELS.values()))
+
+
+def new_night(seed, level_id):
+    """Start a level. Each level plays on its own part of the campus."""
+    global NIGHT, LEVEL, MAP
+    LEVEL = LEVELS[level_id]
+    MAP = GRAPH if LEVEL["buildings"] == "all" else GRAPH.subgraph(LEVEL["buildings"]).copy()
+    NIGHT = game.new_night(MAP, seed, patient_zero=LEVEL["patient_zero"], rules=LEVEL["rules"])
     return snapshot({}, None)
 
 
@@ -39,20 +50,22 @@ def place_barricade(node):
 
 def next_hour():
     """Play one hour, with maybe a random event first."""
-    message, boosted = game.random_event(NIGHT, EVENTS)
+    message, boosted = game.random_event(NIGHT, EVENTS) if LEVEL.get("events") else (None, None)
     report = game.play_hour(NIGHT, boosted)
     return snapshot(report, message)
 
 
 def snapshot(report, message, result=None):
-    removed = [list(e) for e in GRAPH.edges if not NIGHT.graph.has_edge(*e)]
+    removed = [list(e) for e in MAP.edges if not NIGHT.graph.has_edge(*e)]
     visible = game.visible_status(NIGHT)
-    saved = sum(GRAPH.nodes[n]["students"] for n, s in visible.items() if s != game.ZOMBIE)
+    saved = sum(MAP.nodes[n]["students"] for n, s in visible.items() if s != game.ZOMBIE)
+    total = sum(MAP.nodes[n]["students"] for n in MAP)
     return json.dumps({
         "status": visible, "barricades": NIGHT.barricades, "planks": NIGHT.planks,
         "hour": NIGHT.hour, "over": NIGHT.over, "saved": saved if not NIGHT.over else game.saved(NIGHT),
-        "total": TOTAL, "report": report, "message": message, "result": result,
-        "blocked": removed, "patient_zero": NIGHT.patient_zero if NIGHT.hour > 0 else None,
+        "total": total, "level": LEVEL["id"], "dawn": NIGHT.rules.get("dawn", game.DAWN),
+        "goal": LEVEL["goal"], "report": report, "message": message, "result": result,
+        "blocked": removed, "patient_zero": NIGHT.patient_zero if NIGHT.hour > 0 or not NIGHT.rules.get("hidden", True) else None,
     })
 
 

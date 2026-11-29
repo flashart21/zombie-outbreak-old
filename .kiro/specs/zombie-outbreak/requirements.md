@@ -67,11 +67,19 @@ The game rules are written in Python and run in the browser with Pyodide, inside
 3. A run of 100 simulations on the campus graph SHALL take less than 5 seconds.
 4. The code SHALL stay simple: no function longer than about 30 lines, with docstrings and comments.
 
-## Requirement 8 — Challenge mode
+## Requirement 8 — Campaign
 
-**User story:** As a player, I want a goal to reach, so that the game feels like a challenge and not only a simulation.
+**User story:** As a player, I want to learn the rules one at a time and then face harder nights, so that the game is easy to play but hard to win.
 
-1. The system SHALL offer a "Challenge" toggle in the sidebar.
-2. WHEN challenge mode is on THEN the system SHALL show the goal: save at least 70% of the students with at most 3 barricades.
-3. WHEN the outbreak is over THEN the system SHALL show a victory message if the goal is reached, or a defeat message with the percentage saved otherwise.
-4. The goal check SHALL be a pure function in `zombie/` with its own unit tests.
+1. The game SHALL be turn-based: an hour is played only when the player presses "Next hour" (or Space). An optional auto play MAY play one hour every few seconds.
+2. The levels SHALL be described in `data/levels.json` (buildings, rules, lesson, goal), so that a new level needs no code change.
+3. Each level SHALL show a one-sentence lesson before it starts, and play only on its own buildings.
+4. WHEN a night ends THEN the system SHALL show 0 to 3 stars (goal, goal +15, goal +30). A level SHALL unlock when the previous one has at least 1 star.
+5. Buildings next to a zombie SHALL be highlighted, so the player always sees the danger.
+
+## Requirement 9 — Score in Python
+
+**User story:** As a developer, I want the star score to be a tested Python function, so that the rules stay in `zombie/`.
+
+1. `stars(percent_saved, goal)` SHALL return 0, 1, 2 or 3, and SHALL never decrease when the percentage grows.
+2. The browser API SHALL send the stars of a finished night, and the page SHALL use them instead of its own JavaScript copy.

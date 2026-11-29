@@ -4,20 +4,21 @@
 
 const PY_FILES = [
   "zombie/__init__.py", "zombie/campus.py", "zombie/simulation.py", "zombie/events.py",
-  "zombie/strategy.py", "zombie/game.py", "zombie/web_api.py", "data/campus.json", "data/events.json",
+  "zombie/strategy.py", "zombie/game.py", "zombie/web_api.py", "data/campus.json", "data/events.json", "data/levels.json",
 ];
 const SVG = "http://www.w3.org/2000/svg";
 const OFFSET = { x: 40, y: 50 };      // shift campus.json coordinates into the map
-const HOUR_MS = 2600;                 // one hour of the night in real time
+const AUTO_MS = 4000;                 // one hour in "Auto play" mode
 const BITE_MS = 900;                  // how long a bite takes to travel along a road
-const P_BY_LEVEL = { easy: 0.3, normal: 0.45, nightmare: 0.55 };
+const SAVE_KEY = "zombieoutbreak-stars";
 const STRATEGY_COLORS = ["#d0101e", "#8d8d8d", "#8ee59e"];
 
 let api = null;
 let campus = null;
 let nodes = {};                       // id -> building data
 const byId = {};                      // id -> SVG group
-let game = { phase: "loading", level: "normal", snap: null, hidden: new Set(), timer: null, beat: null };
+let levels = [];                      // the campaign, from data/levels.json
+let game = { phase: "loading", level: null, snap: null, hidden: new Set(), timer: null, beat: null, busy: false };
 
 const $ = (id) => document.getElementById(id);
 
@@ -38,10 +39,12 @@ async function boot() {
   api = pyodide.pyimport("zombie.web_api");
   campus = JSON.parse(api.campus());
   nodes = Object.fromEntries(campus.nodes.map((n) => [n.id, n]));
+  levels = JSON.parse(api.levels());
   drawMap();
+  game.level = levels[0];
   newNight();
   $("loading").classList.add("hidden");
-  $("intro").classList.remove("hidden");
+  showLevels();
 }
 
 // ---------- Drawing the map ----------
@@ -59,7 +62,7 @@ function drawMap() {
   const svg = $("map");
   svg.innerHTML = "";
   drawDefs(svg);
-  el("rect", { x: 0, y: 0, width: 1000, height: 720, fill: "url(#ground)" }, svg);
+  el("rect", { x: 0, y: 0, width: 1000, height: 720, fill: "url(#ground)", class: "frame" }, svg);
   el("rect", { id: "dawn", x: 0, y: 0, width: 1000, height: 720, fill: "url(#dawnSky)", opacity: 0 }, svg);
   const moon = el("g", { id: "moon" }, svg);
   el("circle", { cx: 905, cy: 70, r: 70, fill: "url(#moonGlow)" }, moon);
@@ -67,14 +70,15 @@ function drawMap() {
   el("circle", { cx: 893, cy: 62, r: 6, fill: "#d8ccb0" }, moon);
   el("circle", { cx: 915, cy: 82, r: 4, fill: "#d8ccb0" }, moon);
   drawBats(svg);
-  el("rect", { x: 18, y: 18, width: 964, height: 684, rx: 26, fill: "none",
+  el("rect", { id: "fence", x: 18, y: 18, width: 964, height: 684, rx: 26, fill: "none",
                stroke: "#2b2622", "stroke-width": 3, "stroke-dasharray": "2 9" }, svg);
   drawScenery(svg);
 
+  el("g", { id: "zones" }, svg);
   const zoneNames = { entrance: [430, 95], academic: [110, 170], "campus life": [735, 300],
                       dorms: [900, 215], sports: [520, 705] };
   for (const [name, [x, y]] of Object.entries(zoneNames)) {
-    el("text", { x, y, class: "zone-name", "text-anchor": "middle" }, svg).textContent = name.toUpperCase();
+    el("text", { x, y, class: "zone-name", "text-anchor": "middle" }, $("zones")).textContent = name.toUpperCase();
   }
 
   const roads = el("g", { id: "roads" }, svg);
@@ -92,7 +96,7 @@ function drawMap() {
 
   el("ellipse", { cx: 300, cy: 520, rx: 420, ry: 110, fill: "url(#fog)", class: "fog", "pointer-events": "none" }, svg);
   el("ellipse", { cx: 760, cy: 260, rx: 380, ry: 90, fill: "url(#fog)", class: "fog two", "pointer-events": "none" }, svg);
-  el("rect", { x: 0, y: 0, width: 1000, height: 720, fill: "url(#vignette)", "pointer-events": "none" }, svg);
+  el("rect", { x: 0, y: 0, width: 1000, height: 720, fill: "url(#vignette)", "pointer-events": "none", class: "frame" }, svg);
 }
 
 function drawDefs(svg) {
@@ -155,50 +159,111 @@ function drawBuilding(layer, id, index) {
   byId[id] = g;
 }
 
+// ---------- Levels and stars ----------
+
+function loadStars() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch { return {}; }
+}
+function saveStars(id, stars) {
+  const all = loadStars();
+  all[id] = Math.max(all[id] || 0, stars);
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch { /* private mode: no saving */ }
+}
+const starsFor = (pct, goal) => (pct >= goal + 30 ? 3 : pct >= goal + 15 ? 2 : pct >= goal ? 1 : 0);
+const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+
+function showLevels() {
+  stopAuto();
+  const stars = loadStars();
+  const list = $("level-list");
+  list.innerHTML = "";
+  levels.forEach((level, i) => {
+    const open = i === 0 || stars[levels[i - 1].id] > 0;
+    const card = document.createElement("button");
+    card.className = "level-card";
+    card.disabled = !open;
+    card.innerHTML = `<span class="lv-name">${open ? "" : "🔒 "}${level.name}</span>
+      <span class="lv-map">${level.map} · ${level.rules.dawn} hours · goal ${level.goal}%</span>
+      <span class="lv-stars">${starText(stars[level.id] || 0)}</span>`;
+    card.onclick = () => { Sound.start(); $("levels").classList.add("hidden"); startLevel(level); };
+    list.appendChild(card);
+  });
+  $("end").classList.add("hidden");
+  $("levels").classList.remove("hidden");
+}
+
+function startLevel(level) {
+  game.level = level;
+  newNight();
+  $("lesson-map").textContent = `${level.map} · ${level.rules.dawn} hours until dawn`;
+  $("lesson-title").textContent = level.name;
+  $("lesson-text").textContent = level.lesson;
+  $("lesson-goal").textContent = `Win: keep ${level.goal}% of the students human.`;
+  $("lesson").classList.remove("hidden");
+}
+
+// Show only this level's buildings, and zoom the map on them.
+function frameLevel() {
+  const ids = Object.keys(game.snap.status);
+  const inLevel = new Set(ids);
+  for (const id of Object.keys(nodes)) byId[id].classList.toggle("offmap", !inLevel.has(id));
+  for (const g of document.querySelectorAll("[data-edge]")) {
+    const [a, b] = g.dataset.edge.split("|");
+    g.classList.toggle("offmap", !(inLevel.has(a) && inLevel.has(b)));
+  }
+  const whole = ids.length === campus.nodes.length;
+  $("zones").classList.toggle("offmap", !whole);
+  $("fence").classList.toggle("offmap", !whole);
+  const setBox = (x, y, w, h) => {
+    $("map").setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+    // Ground and vignette follow the zoom; a wide margin covers any screen shape.
+    document.querySelectorAll(".frame").forEach((r) => {
+      r.setAttribute("x", x - w); r.setAttribute("y", y - h / 2);
+      r.setAttribute("width", 3 * w); r.setAttribute("height", 2 * h);
+    });
+  };
+  if (whole) { setBox(0, 0, 1000, 720); return; }
+  const xs = ids.map((id) => pos(id).x), ys = ids.map((id) => pos(id).y);
+  const pad = 90;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad - 30;
+  const w = Math.max(...xs) - Math.min(...xs) + 2 * pad, h = Math.max(...ys) - Math.min(...ys) + 2 * pad + 30;
+  setBox(x0, y0, w, h);
+}
+
 // ---------- Game flow ----------
 
 function newNight() {
-  stopClock();
-  game.snap = JSON.parse(api.new_night(Math.floor(Math.random() * 1e6), game.level));
-  game.phase = "ready";
+  stopAuto();
+  game.snap = JSON.parse(api.new_night(Math.floor(Math.random() * 1e6), game.level.id));
+  game.phase = "night";
   game.hidden = new Set();
+  game.busy = false;
   $("log").innerHTML = "";
   $("compare").innerHTML = "";
   $("end").classList.add("hidden");
-  say("11 p.m. Someone was bitten on campus. Nobody knows where.");
+  $("board").classList.toggle("no-strength", game.level.rules.break_chance === 0);
+  frameLevel();
+  say(game.snap.patient_zero
+    ? `11 p.m. A zombie is loose in the ${nodes[game.snap.patient_zero].name}!`
+    : "11 p.m. Someone was bitten on campus. Nobody knows where.", "bad");
   render();
 }
 
-function startNight() {
-  if (game.phase !== "ready") return;
+function toggleAuto() {
+  if (game.phase !== "night") return;
   Sound.start();
-  game.phase = "night";
-  say("Lights out. The night begins.");
-  startClock();
+  if (game.timer) stopAuto();
+  else { game.timer = setInterval(nextHour, AUTO_MS); nextHour(); }
   render();
 }
 
-function startClock() {
-  stopClock();
-  game.timer = setInterval(nextHour, HOUR_MS);
-  heartbeat();
-}
-
-function stopClock() {
+function stopAuto() {
   clearInterval(game.timer);
-  clearTimeout(game.beat);
   game.timer = null;
 }
 
-function togglePause() {
-  if (game.phase !== "night") return;
-  if (game.timer) { stopClock(); say("Paused. Catch your breath."); }
-  else startClock();
-  render();
-}
-
 function onBuildingClick(id) {
-  if (game.phase === "over") return;
+  if (game.phase === "over" || game.busy) return;
   Sound.start();
   const snap = JSON.parse(api.place_barricade(id));
   if (snap.result === "barricaded" || snap.result === "reinforced") {
@@ -213,7 +278,10 @@ function onBuildingClick(id) {
 }
 
 function nextHour() {
-  if (game.phase !== "night") return;
+  if (game.phase !== "night" || game.busy) return;
+  Sound.start();
+  game.busy = true;                   // no clicks while the hour is animated
+  setTimeout(() => { game.busy = false; render(); }, BITE_MS + 250);
   const snap = JSON.parse(api.next_hour());
   const report = snap.report;
   game.snap = snap;
@@ -248,23 +316,28 @@ function nextHour() {
   if (report.new_planks) { setTimeout(() => Sound.plank(), 300); say("📦 A box of planks was dropped near the gate.", "good"); }
 
   render();
+  heartbeat();
   if (snap.over) setTimeout(finish, BITE_MS + 400);
 }
 
 function finish() {
-  stopClock();
+  stopAuto();
   game.phase = "over";
   render();
-  const { saved, total, hour } = game.snap;
+  const { saved, total, hour, dawn, goal } = game.snap;
   const pct = Math.round((100 * saved) / total);
-  const won = pct >= 50;
-  won ? Sound.win() : Sound.lose();
-  $("end-kicker").textContent = hour >= campus.dawn ? "Dawn breaks" : "The outbreak is over";
-  $("end-title").textContent = won ? "You held the line" : "The campus fell";
-  $("end-text").textContent = `${saved} of ${total} students (${pct}%) are still human. ` +
-    (game.snap.patient_zero ? `Patient zero was in the ${nodes[game.snap.patient_zero].name}.` : "");
-  $("end-rank").textContent = pct >= 70 ? "Rank: Legend" : pct >= 50 ? "Rank: Hero"
-                            : pct >= 25 ? "Rank: Survivor" : "Rank: Zombie food";
+  const stars = starsFor(pct, goal);
+  const index = levels.indexOf(game.level);
+  if (stars) saveStars(game.level.id, stars);
+  stars ? Sound.win() : Sound.lose();
+  $("end-kicker").textContent = hour >= dawn ? "Dawn breaks" : "The outbreak is over";
+  $("end-title").textContent = stars ? "You held the line" : "The campus fell";
+  $("end-text").textContent = `${pct}% of the students are still human (goal: ${goal}%). ` +
+    (game.snap.patient_zero && game.level.rules.hidden ? `Patient zero was in the ${nodes[game.snap.patient_zero].name}.` : "");
+  $("end-rank").textContent = starText(stars);
+  const last = index === levels.length - 1;
+  $("btn-onward").textContent = stars && !last ? "Next level ▶" : "Levels";
+  $("btn-onward").onclick = () => (stars && !last ? startLevel(levels[index + 1]) : showLevels());
   setTimeout(() => $("end").classList.remove("hidden"), 500);
 }
 
@@ -303,59 +376,69 @@ function shake() {
 }
 
 function heartbeat() {
-  if (!game.timer) return;
   const share = zombieShare();
   Sound.heartbeat(0.15 + 0.35 * share);
-  game.beat = setTimeout(heartbeat, 1500 - 900 * share);
 }
 
 function zombieShare() {
   const status = game.snap.status;
-  return Object.values(status).filter((s) => s === "zombie").length / campus.nodes.length;
+  return Object.values(status).filter((s) => s === "zombie").length / Object.keys(status).length;
 }
 
 // ---------- Screen updates ----------
 
 function render() {
   const snap = game.snap;
-  for (const id of Object.keys(nodes)) {
+  const threatened = new Set();
+  for (const [a, b] of campus.edges) {
+    if (snap.blocked.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) continue;
+    if (snap.status[a] === "zombie" && snap.status[b] === "human") threatened.add(b);
+    if (snap.status[b] === "zombie" && snap.status[a] === "human") threatened.add(a);
+  }
+  for (const id of Object.keys(snap.status)) {
     let status = snap.status[id];
     if (game.hidden.has(id)) status = "human";
     const g = byId[id];
     const keep = ["turning", "bitten", "hit", "breaking", "nailed"].filter((c) => g.classList.contains(c));
-    g.setAttribute("class", ["building", status, id in snap.barricades ? "barricaded" : "", ...keep].join(" "));
+    const danger = threatened.has(id) && !(id in snap.barricades) && !game.hidden.has(id) && game.phase === "night";
+    g.setAttribute("class", ["building", status, id in snap.barricades ? "barricaded" : "", danger ? "danger" : "", ...keep].join(" "));
     drawPips(g, snap.barricades[id] || 0);
   }
   const blocked = new Set(snap.blocked.map((e) => e.join("|")));
   for (const g of document.querySelectorAll("[data-edge]")) {
     const [a, b] = g.dataset.edge.split("|");
+    if (!(a in snap.status && b in snap.status)) continue;
     const infected = snap.status[a] === "zombie" && snap.status[b] === "zombie";
     g.querySelector(".road").setAttribute("class", `road ${blocked.has(g.dataset.edge) ? "blocked" : ""}`);
     g.querySelector(".road-blood").setAttribute("visibility", infected ? "visible" : "hidden");
   }
 
   // Night slowly turns into dawn.
-  const progress = snap.hour / campus.dawn;
+  const progress = snap.hour / snap.dawn;
   $("dawn").setAttribute("opacity", (progress * 0.9).toFixed(2));
   $("moon").setAttribute("transform", `translate(0 ${progress * 120})`);
 
   $("survivors").textContent = `${snap.saved} / ${snap.total}`;
   $("bar-fill").style.width = `${(100 * snap.saved) / snap.total}%`;
-  $("clock").textContent = `${campus.dawn - snap.hour}h`;
+  $("bar-fill").style.background = 100 * snap.saved / snap.total >= snap.goal ? "" : "linear-gradient(90deg,#a3261f,#e0662f)";
+  $("goal").textContent = snap.goal;
+  $("clock").textContent = `${snap.dawn - snap.hour}h`;
   $("planks").textContent = `🪵 ${snap.planks}`;
 
-  const ready = game.phase === "ready", night = game.phase === "night";
-  $("btn-start").disabled = !ready;
-  $("btn-pause").disabled = !night;
-  $("btn-pause").textContent = night && !game.timer ? "Resume" : "Pause";
-  document.querySelectorAll("#difficulty button").forEach((b) => (b.disabled = !ready));
-  $("briefing").textContent = ready
-    ? "Patient zero is hidden somewhere on campus. Spend your planks on the buildings you want to protect, then start the night."
-    : night ? "Watch the roads. Click buildings to barricade or reinforce them before the zombies reach them."
-    : "The night is over. Count the survivors.";
-  $("hint").textContent = ready ? "🪵 Click buildings to barricade them, then press Start the night"
-                        : night ? "Click a building: 1 plank = barricade or +1 strength" : "";
-  $("hint").classList.toggle("hidden", game.phase === "over");
+  const night = game.phase === "night";
+  $("btn-next").disabled = !night || game.busy;
+  $("btn-auto").disabled = !night;
+  $("btn-auto").textContent = `Auto play: ${game.timer ? "on" : "off"}`;
+  $("btn-auto").classList.toggle("on", !!game.timer);
+  $("level-name").textContent = game.level.name;
+  const breakable = game.level.rules.break_chance !== 0;
+  $("briefing").textContent = !night ? "The night is over. Count the survivors."
+    : snap.hour === 0 ? "Take your time: nothing moves until you press Next hour. Spend your planks first."
+    : "Red dashed buildings are next to a zombie. Protect them, then press Next hour.";
+  $("hint").textContent = !night ? ""
+    : snap.planks === 0 ? "No planks left · press Next hour ⏭"
+    : `Click a building = 🪵 barricade${breakable ? " (click again = stronger)" : ""} · then Next hour ⏭`;
+  $("hint").classList.toggle("hidden", !night);
 }
 
 function drawPips(g, strength) {
@@ -396,7 +479,7 @@ function runComparison() {
   const start = game.snap.patient_zero || "amphis";
   $("compare").innerHTML = "<p class='small-text'>Simulating 300 nights...</p>";
   setTimeout(() => {
-    const results = JSON.parse(api.simulate_strategies(start, P_BY_LEVEL[game.level], 1));
+    const results = JSON.parse(api.simulate_strategies(start in nodes ? start : "amphis", game.level.rules.p, 1));
     $("compare").innerHTML = `<p class='small-text'>Outbreak from the ${nodes[start].name}, no plank limit, barricades never break:</p>`;
     Object.entries(results).forEach(([name, saved], i) => {
       const row = document.createElement("div");
@@ -411,23 +494,21 @@ function runComparison() {
 
 // ---------- Buttons ----------
 
-$("btn-start").onclick = startNight;
-$("btn-pause").onclick = togglePause;
-$("btn-new").onclick = newNight;
+$("btn-next").onclick = nextHour;
+$("btn-auto").onclick = toggleAuto;
+$("btn-restart").onclick = newNight;
+$("btn-levels").onclick = showLevels;
 $("btn-again").onclick = newNight;
 $("btn-close").onclick = () => $("end").classList.add("hidden");
-$("btn-intro").onclick = () => { Sound.start(); $("intro").classList.add("hidden"); };
+$("btn-play").onclick = () => { Sound.start(); $("lesson").classList.add("hidden"); };
 $("btn-tip").onclick = showTip;
 $("btn-compare").onclick = runComparison;
 $("btn-sound").onclick = () => { Sound.muted = !Sound.muted; $("btn-sound").textContent = Sound.muted ? "🔇" : "🔊"; };
-document.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); game.phase === "ready" ? startNight() : togglePause(); } });
-for (const b of document.querySelectorAll("#difficulty button")) {
-  b.onclick = () => {
-    game.level = b.dataset.level;
-    document.querySelectorAll("#difficulty button").forEach((x) => x.classList.toggle("active", x === b));
-    newNight();
-  };
-}
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || document.querySelector(".overlay:not(.hidden)")) return;
+  e.preventDefault();
+  nextHour();
+});
 
 boot().catch((err) => {
   $("loading-text").textContent = "The dead refused to rise: " + err.message;

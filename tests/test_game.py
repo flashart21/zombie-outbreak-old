@@ -64,3 +64,13 @@ def test_night_properties(seed, difficulty):
     while not again.over:
         play_hour(again)
     assert again.status == night.status               # same seed, same night
+
+
+def test_level_rules_visible_start_short_night_unbreakable():
+    rules = {"hidden": False, "dawn": 3, "break_chance": 0, "strength": 1}
+    night = new_night(small_campus(), seed=1, patient_zero="a0", rules=rules)
+    assert visible_status(night)["a0"] == ZOMBIE
+    barricade(night, "a1")
+    while not night.over:
+        play_hour(night)
+    assert night.hour <= 3 and night.barricades["a1"] == 1 and night.status["a1"] == HUMAN

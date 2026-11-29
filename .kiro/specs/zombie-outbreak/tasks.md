@@ -47,7 +47,10 @@
   - [ ] 8.3 Demo video under 3 minutes, in English, on YouTube.
   - [ ] 8.4 Submit on Devpost before 4 December, 23:00 Morocco time.
 
-- [ ] 9. Challenge mode
-  - [ ] 9.1 Add `challenge_result(sim, goal=0.7)` in `zombie/simulation.py`, returning the share saved and whether the goal is reached, with unit tests.
-  - [ ] 9.2 Add the Challenge toggle, the goal text and the victory / defeat messages in `web/game.js` and `index.html` (call a new function in `zombie/web_api.py`), keeping the spooky style.
-  - _Requirements: 8.1 to 8.4_
+- [x] 9. Campaign (turn-based play, 4 levels in data/levels.json, lessons, stars, danger highlight)
+  - _Requirements: 8.1 to 8.5_
+
+- [ ] 10. Score in Python
+  - [ ] 10.1 Add `stars(percent_saved, goal)` in `zombie/game.py` with unit tests and a hypothesis test (never decreases).
+  - [ ] 10.2 Add `"stars"` to the snapshot in `zombie/web_api.py` when the night is over, and use it in `finish()` in `web/game.js` instead of `starsFor`.
+  - _Requirements: 9.1, 9.2_
