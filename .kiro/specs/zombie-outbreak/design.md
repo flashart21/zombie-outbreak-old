@@ -83,7 +83,7 @@ class Simulation:
 
 ## Interface (browser game)
 
-- Night game rules live in `zombie/game.py`: hidden patient zero, one hour of incubation (orange), bite chance growing with the crowd, barricades with strength that zombies hammer down, limited planks (+1 every 2 or 3 hours), dawn after 12 hours. Difficulty levels change the bite chance, barricade strength and planks.
+- Night game rules live in `zombie/game.py`: hidden patient zero, one hour of incubation (orange), bite chance growing with the crowd, barricades with strength that zombies hammer down, limited planks (+1 every 2 or 3 hours), dawn after 6 to 12 hours depending on the level. The game is turn-based (the player presses "Next hour"). A campaign of 4 levels in `data/levels.json` sets the buildings, rules (bite chance, strength, planks, hours, hidden start, unbreakable barricades, events), lesson and goal of each level. A second click on a building in the same hour undoes the barricade and gives the plank back.
 - A night scene drawn in SVG: moon that sets as dawn comes, fog, bats, dead trees, roads, and each building as a small house sized by its students.
 - Animations: bites travel along roads, buildings shake when they turn, barricades jolt when hit and planks fall when they break. Sounds are generated with the Web Audio API (no audio files).
 - The clock moves one hour every 2.6 s; the player can pause (space bar) and click buildings at any time.
