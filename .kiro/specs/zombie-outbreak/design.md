@@ -83,11 +83,11 @@ class Simulation:
 
 ## Interface (browser game)
 
-- A night scene drawn in SVG: moon, fog, dead trees, roads, and each building as a small house sized by its students. Windows glow yellow for humans and red for zombies; barricaded buildings get wooden planks.
-- Setup phase: patient zero is revealed, the player clicks up to 3 buildings to barricade them and picks a difficulty (Easy p = 0.25, Normal 0.4, Nightmare 0.65).
-- Night phase: "Next hour" or "Let it spread" (one turn every 0.7 s); random events appear as a toast and in the radio log.
-- Survivor's guide: the advice outlines the 3 most central buildings; the comparison runs 100 nights per strategy and shows bars.
-- End screen: share of students saved and a rank (Zombie food, Survivor, Hero, Legend).
+- Night game rules live in `zombie/game.py`: hidden patient zero, one hour of incubation (orange), bite chance growing with the crowd, barricades with strength that zombies hammer down, limited planks (+1 every 2 or 3 hours), dawn after 12 hours. Difficulty levels change the bite chance, barricade strength and planks.
+- A night scene drawn in SVG: moon that sets as dawn comes, fog, bats, dead trees, roads, and each building as a small house sized by its students.
+- Animations: bites travel along roads, buildings shake when they turn, barricades jolt when hit and planks fall when they break. Sounds are generated with the Web Audio API (no audio files).
+- The clock moves one hour every 2.6 s; the player can pause (space bar) and click buildings at any time.
+- The science panel: centrality advice and the Monte Carlo comparison from `zombie/strategy.py`.
 - Hosting: static files on GitHub Pages, no server.
 
 ## Correctness properties (tested with hypothesis)

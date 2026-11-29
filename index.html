@@ -20,18 +20,18 @@
   </div>
 
   <header class="hud">
-    <div class="brand"><span class="logo small">ZombieOutbreak</span></div>
+    <span class="logo small">ZombieOutbreak</span>
     <div class="stat"><span class="label">Survivors</span><span id="survivors" class="value green">0</span></div>
-    <div class="stat wide">
-      <div class="bar"><div id="bar-fill"></div></div>
-    </div>
-    <div class="stat"><span class="label">Hour</span><span id="turn" class="value">0</span></div>
-    <div class="stat"><span class="label">Barricades</span><span id="planks" class="value planks">🪵🪵🪵</span></div>
+    <div class="stat wide"><div class="bar"><div id="bar-fill"></div></div></div>
+    <div class="stat"><span class="label">Until dawn</span><span id="clock" class="value">12h</span></div>
+    <div class="stat"><span class="label">Planks</span><span id="planks" class="value wood">0</span></div>
+    <button id="btn-sound" class="icon-btn" title="Sound on / off">🔊</button>
   </header>
 
   <main class="layout">
-    <section class="board">
-      <svg id="map" viewBox="0 0 1000 720" role="img" aria-label="Campus map"></svg>
+    <section class="board" id="board">
+      <svg id="map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus map"></svg>
+      <div id="flash" class="flash"></div>
       <div id="toast" class="toast hidden"></div>
       <div id="hint" class="hint"></div>
     </section>
@@ -41,14 +41,13 @@
         <h2>Tonight</h2>
         <p id="briefing" class="briefing"></p>
         <div class="difficulty" id="difficulty">
-          <button data-p="0.25">Easy</button>
-          <button data-p="0.4" class="active">Normal</button>
-          <button data-p="0.65">Nightmare</button>
+          <button data-level="easy">Easy</button>
+          <button data-level="normal" class="active">Normal</button>
+          <button data-level="nightmare">Nightmare</button>
         </div>
         <div class="actions">
           <button id="btn-start" class="primary">Start the night</button>
-          <button id="btn-next">Next hour</button>
-          <button id="btn-auto">Let it spread</button>
+          <button id="btn-pause">Pause</button>
           <button id="btn-new" class="ghost">New night</button>
         </div>
       </div>
@@ -59,14 +58,30 @@
       </div>
 
       <div class="card">
-        <h2>Survivor's guide</h2>
-        <button id="btn-tip" class="ghost">Where should I barricade?</button>
-        <p id="tip" class="small-text"></p>
+        <h2>The science</h2>
+        <p class="small-text">The campus is a graph. Some buildings sit on many shortest paths between others: their <b>betweenness centrality</b> is high.</p>
+        <button id="btn-tip" class="ghost">Show the 3 most central buildings</button>
         <button id="btn-compare" class="ghost">Simulate 100 nights per strategy</button>
         <div id="compare" class="compare"></div>
       </div>
     </aside>
   </main>
+
+  <!-- How to play, shown once -->
+  <div id="intro" class="overlay hidden">
+    <div class="end-box">
+      <p class="end-kicker">INPT campus · 11 p.m.</p>
+      <h1 class="logo">Survive until dawn</h1>
+      <ul class="rules">
+        <li>🧟 Someone was bitten tonight. You do not know where.</li>
+        <li>🪵 Click a building to <b>barricade</b> it (1 plank). Click again to <b>reinforce</b> it.</li>
+        <li>🔨 Zombies hammer barricades. Weak ones break.</li>
+        <li>📦 New planks arrive every few hours. Big crowds are bitten faster.</li>
+        <li>🌅 Keep as many students human as you can for 12 hours.</li>
+      </ul>
+      <button id="btn-intro" class="primary">I'm ready</button>
+    </div>
+  </div>
 
   <!-- End of the night -->
   <div id="end" class="overlay hidden">
@@ -83,6 +98,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="web/sound.js"></script>
   <script src="web/game.js"></script>
 </body>
 </html>

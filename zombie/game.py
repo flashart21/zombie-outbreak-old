@@ -1,0 +1,184 @@
+"""The night game: survive until dawn.
+
+Rules (one call to `play_hour` = one hour of the night):
+- Patient zero is hidden. A newly bitten building is "infected" for one hour
+  (it looks human) before it turns into a zombie building.
+- Each hour, every zombie building tries to bite each healthy neighbour.
+  The bigger the crowd inside the neighbour, the higher the risk.
+- A barricade blocks the road, but zombies hammer it: each attack may cost it
+  1 point of strength. At 0 the barricade breaks.
+- The player spends planks to barricade a building (or to reinforce one).
+  New planks arrive every 2 hours. Dawn comes after 12 hours.
+"""
+
+import random
+from dataclasses import dataclass, field
+
+import networkx as nx
+
+HUMAN, INFECTED, ZOMBIE = "human", "infected", "zombie"
+
+DIFFICULTY = {
+    #             bite chance, barricade strength, planks at start, hours per new plank
+    "easy":      {"p": 0.30, "strength": 4, "planks": 4, "plank_every": 2},
+    "normal":    {"p": 0.45, "strength": 3, "planks": 3, "plank_every": 2},
+    "nightmare": {"p": 0.55, "strength": 3, "planks": 2, "plank_every": 2},
+}
+DAWN = 12
+BREAK_CHANCE = 0.5
+
+
+@dataclass
+class Night:
+    graph: nx.Graph
+    rng: random.Random
+    rules: dict
+    status: dict                                     # building -> HUMAN / INFECTED / ZOMBIE
+    barricades: dict = field(default_factory=dict)   # building -> strength left
+    planks: int = 0
+    hour: int = 0
+    over: bool = False
+    patient_zero: str = ""
+
+
+def new_night(graph, seed=0, difficulty="normal", patient_zero=None):
+    """Start a night: one hidden infected building, everyone else human."""
+    rng = random.Random(seed)
+    rules = DIFFICULTY[difficulty]
+    start = patient_zero or rng.choice(sorted(graph))
+    status = {node: HUMAN for node in graph}
+    status[start] = INFECTED
+    return Night(graph=graph.copy(), rng=rng, rules=rules, status=status,
+                 planks=rules["planks"], patient_zero=start)
+
+
+def barricade(night, node):
+    """Spend one plank to barricade a building, or to reinforce its barricade.
+
+    Returns a short message saying what happened.
+    """
+    if night.over:
+        return "Dawn has come."
+    if night.status[node] == ZOMBIE:
+        return "Too late, zombies are inside."
+    if night.planks <= 0:
+        return "No planks left. Wait for the next delivery."
+    night.planks -= 1
+    if node in night.barricades:
+        night.barricades[node] += 1
+        return "reinforced"
+    night.barricades[node] = night.rules["strength"]
+    return "barricaded"
+
+
+def bite_chance(night, target, boosted=None):
+    """Bigger crowds are easier to bite: from 0.7 x p (empty) up to 1.5 x p (300 students)."""
+    crowd = 0.7 + 0.8 * min(1.0, night.graph.nodes[target]["students"] / 300)
+    chance = night.rules["p"] * crowd
+    if target == boosted:
+        chance *= 2
+    return min(0.95, chance)
+
+
+def play_hour(night, boosted=None):
+    """Play one hour. Returns what happened, for the interface to animate.
+
+    {"turned": [...], "bites": [[from, to], ...], "attacks": [[from, to], ...],
+     "broken": [...], "new_planks": int}
+    """
+    report = {"turned": [], "bites": [], "attacks": [], "broken": [], "new_planks": 0}
+    if night.over:
+        return report
+
+    # 1. Buildings bitten last hour turn into zombies.
+    for node, status in night.status.items():
+        if status == INFECTED:
+            night.status[node] = ZOMBIE
+            report["turned"].append(node)
+
+    # 2. Zombies attack their neighbours. New bites are applied at the end of the hour.
+    bitten = {}
+    for node in sorted(night.status):
+        if night.status[node] != ZOMBIE:
+            continue
+        for neighbour in sorted(night.graph.neighbors(node)):
+            if night.status[neighbour] != HUMAN or neighbour in bitten:
+                continue
+            blocker = node if node in night.barricades else neighbour if neighbour in night.barricades else None
+            if blocker:
+                report["attacks"].append([node, neighbour])
+                if night.rng.random() < BREAK_CHANCE:
+                    night.barricades[blocker] -= 1
+                    if night.barricades[blocker] <= 0:
+                        del night.barricades[blocker]
+                        report["broken"].append(blocker)
+            elif night.rng.random() < bite_chance(night, neighbour, boosted):
+                bitten[neighbour] = node
+
+    for target, source in bitten.items():
+        night.status[target] = INFECTED
+        report["bites"].append([source, target])
+
+    # 3. The clock moves on, and sometimes planks arrive.
+    night.hour += 1
+    if night.hour % night.rules["plank_every"] == 0:
+        night.planks += 1
+        report["new_planks"] = 1
+
+    if night.hour >= DAWN or not threat_left(night):
+        finish(night)
+    return report
+
+
+def threat_left(night):
+    """True while some zombie or infected building can still spread."""
+    if any(s == INFECTED for s in night.status.values()):
+        return True
+    for node, status in night.status.items():
+        if status == ZOMBIE:
+            if any(night.status[n] == HUMAN for n in night.graph.neighbors(node)):
+                return True
+    return False
+
+
+def finish(night):
+    """End of the night: infected buildings are lost too."""
+    night.over = True
+    for node, status in night.status.items():
+        if status == INFECTED:
+            night.status[node] = ZOMBIE
+
+
+def saved(night):
+    """Students in buildings that are still human."""
+    return sum(night.graph.nodes[n]["students"] for n, s in night.status.items() if s == HUMAN)
+
+
+def visible_status(night):
+    """What the player sees. Patient zero stays hidden until it turns."""
+    return {n: (HUMAN if s == INFECTED and n == night.patient_zero and night.hour == 0 else s)
+            for n, s in night.status.items()}
+
+
+def random_event(night, events, chance=0.25):
+    """Maybe trigger a random event before the hour is played.
+
+    Returns (message, boosted_building). "crowded" doubles the bite risk of
+    one human building this hour; "block_path" removes a road for good.
+    """
+    if night.over or not events or night.rng.random() >= chance:
+        return None, None
+    event = night.rng.choice(events)
+    names = night.graph.nodes
+    if event["type"] == "crowded":
+        humans = sorted(n for n, s in night.status.items() if s == HUMAN)
+        if humans:
+            node = night.rng.choice(humans)
+            return event["text"].format(node=names[node]["name"]), node
+    if event["type"] == "block_path":
+        edges = sorted(night.graph.edges)
+        if edges:
+            a, b = night.rng.choice(edges)
+            night.graph.remove_edge(a, b)
+            return event["text"].format(a=names[a]["name"], b=names[b]["name"]), None
+    return None, None

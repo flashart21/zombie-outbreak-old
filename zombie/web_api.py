@@ -5,59 +5,63 @@ so JavaScript can read the result with JSON.parse.
 """
 
 import json
-import random
 
+from zombie import game
 from zombie.campus import load_campus
-from zombie.events import draw_event, load_events
-from zombie.simulation import ZOMBIE, new_simulation, step, students_saved
+from zombie.events import load_events
 from zombie.strategy import advice, compare
 
 GRAPH = load_campus("data/campus.json")
 EVENTS = load_events("data/events.json")
 TOTAL = sum(GRAPH.nodes[n]["students"] for n in GRAPH)
-SIM = None
+NIGHT = None
 
 
 def campus():
     """Buildings and paths, to draw the map."""
     nodes = [{"id": n, **GRAPH.nodes[n]} for n in GRAPH]
-    return json.dumps({"nodes": nodes, "edges": [list(e) for e in GRAPH.edges], "total": TOTAL})
+    return json.dumps({"nodes": nodes, "edges": [list(e) for e in GRAPH.edges],
+                       "total": TOTAL, "dawn": game.DAWN})
 
 
-def patient_zero(seed):
-    """The building where the outbreak starts tonight."""
-    return json.dumps(random.Random(seed).choice(sorted(GRAPH)))
+def new_night(seed, difficulty):
+    """Start a new night with a hidden patient zero."""
+    global NIGHT
+    NIGHT = game.new_night(GRAPH, seed, difficulty)
+    return snapshot({}, None)
 
 
-def start(start_node, p, closed, seed):
-    """Start the night with the player's barricades."""
-    global SIM
-    SIM = new_simulation(GRAPH, start_node, p, list(closed), seed)
-    return snapshot([start_node], None)
+def place_barricade(node):
+    """The player spends a plank on a building."""
+    result = game.barricade(NIGHT, node)
+    return snapshot({}, None, result)
 
 
-def next_turn():
-    """Play one turn, with maybe a random event first."""
-    message, boosted = draw_event(SIM, EVENTS)
-    new = step(SIM, boosted)
-    return snapshot(new, message)
+def next_hour():
+    """Play one hour, with maybe a random event first."""
+    message, boosted = game.random_event(NIGHT, EVENTS)
+    report = game.play_hour(NIGHT, boosted)
+    return snapshot(report, message)
 
 
-def snapshot(new, message):
-    removed = [list(e) for e in GRAPH.edges if not SIM.graph.has_edge(*e)]
+def snapshot(report, message, result=None):
+    removed = [list(e) for e in GRAPH.edges if not NIGHT.graph.has_edge(*e)]
+    visible = game.visible_status(NIGHT)
+    saved = sum(GRAPH.nodes[n]["students"] for n, s in visible.items() if s != game.ZOMBIE)
     return json.dumps({
-        "state": SIM.state, "new": new, "message": message, "turn": SIM.turn,
-        "saved": students_saved(SIM), "total": TOTAL, "over": SIM.over,
-        "zombies": sum(1 for s in SIM.state.values() if s == ZOMBIE), "blocked": removed,
+        "status": visible, "barricades": NIGHT.barricades, "planks": NIGHT.planks,
+        "hour": NIGHT.hour, "over": NIGHT.over, "saved": saved if not NIGHT.over else game.saved(NIGHT),
+        "total": TOTAL, "report": report, "message": message, "result": result,
+        "blocked": removed, "patient_zero": NIGHT.patient_zero if NIGHT.hour > 0 else None,
     })
 
 
-def tip(start_node):
-    """The 3 most central buildings (patient zero excluded)."""
-    return json.dumps(advice(GRAPH, 3, exclude=[start_node]))
+def tip(exclude=None):
+    """The 3 most central buildings: where most shortest paths go through."""
+    return json.dumps(advice(GRAPH, 3, exclude=[exclude] if exclude else []))
 
 
 def simulate_strategies(start_node, p, seed, runs=100):
-    """Monte Carlo comparison of the 3 strategies."""
+    """Science mode: Monte Carlo comparison of 3 fixed quarantine strategies."""
     results = compare(GRAPH, start_node, p, runs=runs, seed=seed)
     return json.dumps({name: round(r["saved"]) for name, r in results.items()})
