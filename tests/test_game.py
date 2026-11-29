@@ -225,14 +225,19 @@ def test_heal_after_dawn_returns_error_and_state_unchanged():
 def test_heal_reverts_infected_and_costs_one_kit(seed, k):
     """Property 2: Successful heal reverts status and costs one kit.
 
-    For any Night with medkits >= 1 and an INFECTED node, heal must
+    For any Night with medkits >= 1 and a visibly INFECTED node, heal must
     return 'cured', set the node back to HUMAN, and decrement medkits by 1.
 
     Validates: Requirements 2.1
+
+    Note: hour is set to 1 so the hidden-patient-zero window (hour == 0) is
+    already past.  At hour >= 1, every INFECTED node is visible as infected
+    and is therefore a valid target for the medic kit.
     """
     night = new_night(small_campus(), seed=seed)
     night.over = False
     night.medkits = k
+    night.hour = 1  # end the hour-0 hiding window before we heal
 
     # Pick the first node from the status map and force it to INFECTED.
     node = sorted(night.status)[0]
@@ -302,3 +307,31 @@ def test_heal_never_creates_new_zombies(seed, medkits, over):
             f"heal({node!r}) increased zombie count from "
             f"{zombies_before} to {_zombie_count(night)}"
         )
+
+
+# --- Regression test: Bug 2 – heal must not work on hidden patient zero at hour 0 ---
+
+def test_heal_hidden_patient_zero_is_refused():
+    """Regression for Bug 2: heal must reject a building that is visibly HUMAN.
+
+    At hour 0, patient zero is INFECTED in reality but shown as HUMAN by
+    visible_status (the hidden mechanic). The player cannot see it as infected,
+    so a medic-kit action on it must be refused — it must not silently cure the
+    hidden building or reveal its location.
+    """
+    night = new_night(small_campus(), seed=0, patient_zero="a0",
+                      rules={"medkits": 3, "hidden": True})
+
+    # Confirm the prerequisite: hour 0, patient zero is INFECTED but looks HUMAN.
+    assert night.hour == 0
+    assert night.status["a0"] == INFECTED
+    assert visible_status(night)["a0"] == HUMAN
+
+    before_status = dict(night.status)
+    result = heal(night, "a0")
+
+    assert result == "This building is not infected.", (
+        f"Expected refusal for hidden patient zero, got {result!r}"
+    )
+    assert night.status == before_status, "heal must not change status of hidden patient zero"
+    assert night.medkits == 3, "medkit must not be consumed when heal is refused"

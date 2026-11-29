@@ -276,7 +276,7 @@ function onBuildingClick(id) {
     if (snap.result === "cured") {
       pulse(byId[id], "cured");
       Sound.cure();
-      say(`💉 Cure administered at the ${snap.buildings[id].name}. It's holding!`, "good");
+      say(`💉 Cure administered at the ${nodes[id].name}. It's holding!`, "good");
     } else {
       toast(snap.result);
     }

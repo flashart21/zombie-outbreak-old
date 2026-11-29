@@ -95,16 +95,22 @@ def barricade(night, node):
 
 
 def heal(night, node):
-    """Cure an infected building, spending one medic kit. Returns a result string."""
+    """Cure an infected building, spending one medic kit. Returns a result string.
+
+    Uses visible_status to decide eligibility — a building hidden as human (e.g.
+    patient zero at hour 0) cannot be targeted, preventing the player from
+    accidentally locating and curing a building they cannot see as infected.
+    """
     if night.over:
         return "Dawn has come."
     if night.medkits == 0:
         return "No medic kits left."
     if night.status[node] == ZOMBIE:
         return "Too late, the building has turned."
-    if night.status[node] == HUMAN:
+    # Use what the player can actually see, not the raw status.
+    if visible_status(night)[node] != INFECTED:
         return "This building is not infected."
-    # node is INFECTED
+    # node is visibly INFECTED
     night.status[node] = HUMAN
     night.medkits -= 1
     return "cured"
