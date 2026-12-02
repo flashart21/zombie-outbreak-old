@@ -44,6 +44,7 @@ async function boot() {
   game.level = levels[0];
   newNight();
   $("loading").classList.add("hidden");
+  renderDossier();
   showLevels();
 }
 
@@ -200,7 +201,63 @@ function startLevel(level) {
   $("lesson-title").textContent = level.name;
   $("lesson-text").textContent = level.lesson;
   $("lesson-goal").textContent = `Win: keep ${level.goal}% of the students human.`;
+  $("note").replaceWith(noteElement(level.note, "note"));
+  markNoteFound(level.id);
   $("lesson").classList.remove("hidden");
+}
+
+// ---------- The story: one piece of evidence per level ----------
+
+const NOTES_KEY = "zombieoutbreak-notes";
+
+function noteElement(note, id = "") {
+  const box = document.createElement("div");
+  if (id) box.id = id;
+  if (!note) { box.className = "hidden-page"; return box; }
+  box.className = `note ${note.kind}`;
+  const add = (text, cls = "") => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    if (cls) p.className = cls;
+    box.appendChild(p);
+  };
+  add(note.title, "note-title");
+  note.lines.forEach((line) => add(line));
+  add(`💡 ${note.hint}`, "note-hint");
+  return box;
+}
+
+function foundNotes() {
+  try { return new Set(JSON.parse(localStorage.getItem(NOTES_KEY)) || []); } catch { return new Set(); }
+}
+
+function markNoteFound(id) {
+  const found = foundNotes();
+  found.add(id);
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify([...found])); } catch { /* no storage */ }
+  renderDossier(found);
+}
+
+function renderDossier(found = foundNotes()) {
+  const box = $("dossier");
+  box.innerHTML = "";
+  levels.forEach((level) => {
+    if (!level.note) return;
+    if (found.has(level.id)) box.appendChild(noteElement(level.note));
+    else {
+      const p = document.createElement("p");
+      p.className = "locked";
+      p.textContent = `🔒 ${level.name}: not found yet`;
+      box.appendChild(p);
+    }
+  });
+}
+
+function showEnding() {
+  $("end").classList.add("hidden");
+  $("ending").classList.remove("hidden");
+  Sound.scream(0.2, 0.12);
+  lightning();
 }
 
 // Show only this level's buildings, and zoom the map on them.
@@ -410,8 +467,8 @@ function finish() {
     (game.snap.patient_zero && game.level.rules.hidden ? `Patient zero was in the ${nodes[game.snap.patient_zero].name}.` : "");
   $("end-rank").textContent = starText(stars);
   const last = index === levels.length - 1;
-  $("btn-onward").textContent = stars && !last ? "Next level ▶" : "Levels";
-  $("btn-onward").onclick = () => (stars && !last ? startLevel(levels[index + 1]) : showLevels());
+  $("btn-onward").textContent = stars && !last ? "Next level ▶" : stars && last ? "Read the last page ▶" : "Levels";
+  $("btn-onward").onclick = () => (stars && !last ? startLevel(levels[index + 1]) : stars && last ? showEnding() : showLevels());
   showDebrief();
   setTimeout(() => $("end").classList.remove("hidden"), 500);
 }
@@ -700,6 +757,7 @@ function runComparison() {
 
 $("btn-next").onclick = nextHour;
 $("btn-replay").onclick = replayBest;
+$("btn-ending").onclick = () => { $("ending").classList.add("hidden"); showLevels(); };
 $("btn-auto").onclick = toggleAuto;
 $("btn-restart").onclick = newNight;
 $("btn-levels").onclick = showLevels;

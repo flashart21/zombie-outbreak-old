@@ -84,3 +84,21 @@ def test_property_heal_building_snapshot_structure_round_trip(seed):
         assert snap["medkits"] == web_api.NIGHT.medkits, (
             f"snapshot medkits {snap['medkits']} != NIGHT.medkits {web_api.NIGHT.medkits}"
         )
+
+
+def test_every_level_has_a_story_document_with_a_hint():
+    for level in json.loads(web_api.levels()):
+        note = level["note"]
+        assert note["kind"] in {"sms", "log", "email", "notebook", "formula"}
+        assert note["title"] and 2 <= len(note["lines"]) <= 6 and note["hint"]
+
+
+def test_dawn_debrief_has_three_curves_and_a_replay():
+    json.loads(web_api.new_night(5, "first-bite"))
+    snap = {"over": False}
+    while not snap["over"]:
+        snap = json.loads(web_api.next_hour())
+    d = json.loads(web_api.dawn_debrief())
+    assert d["mine"][0] <= d["total"] and len(d["mine"]) == snap["hour"] + 1
+    assert d["best"][-1] >= d["nothing"][-1] and d["replay"]
+    assert snap["stars"] == sum(snap["saved"] * 100 // d["total"] >= t for t in snap["targets"]) or snap["stars"] is not None

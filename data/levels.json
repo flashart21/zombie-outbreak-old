@@ -32,6 +32,18 @@
    "type": "outbreak",
    "warning": "Radio: a student who skipped three nights of sleep just collapsed somewhere on campus...",
    "text": "A second outbreak! Someone woke up wrong in the {node}."
+  },
+  "note": {
+   "kind": "sms",
+   "title": "Text messages · 1:47 a.m.",
+   "lines": [
+    "Yasmine: did u take the NoSleep pill too??",
+    "Yasmine: 3 nights awake, revised EVERYTHING 😅",
+    "Yasmine: head buzzing. going to the video room to lie down",
+    "Yasmine: it's so cold in here",
+    "Yasmine: why can't i stop being hungry"
+   ],
+   "hint": "Zombies only bite next door. Barricade the buildings touching them."
   }
  },
  {
@@ -67,6 +79,16 @@
    "type": "open_door",
    "warning": "Radio: the night guard is panicking. He says he hears his friends knocking...",
    "text": "The guard opened a door! The barricade at the {node} is gone."
+  },
+  "note": {
+   "kind": "log",
+   "title": "Night guard's logbook · Dorms",
+   "lines": [
+    "23:40 Students knocking on the dorm doors. They don't answer when I call their names.",
+    "00:15 The planks crack every time they hit them. Not built for this.",
+    "00:30 I think I hear my friend Karim out there. Maybe I should open."
+   ],
+   "hint": "Barricades crack under the hammering. Click them again in a later hour to reinforce."
   }
  },
  {
@@ -92,6 +114,16 @@
    "length": 2,
    "warning": "Radio: the administration wants to talk to everyone. Static on the line...",
    "text": "Cover-up! The administration cut the alarms: for 2 hours you will not see who gets bitten."
+  },
+  "note": {
+   "kind": "email",
+   "title": "From: Administration · CONFIDENTIAL",
+   "lines": [
+    "Subject: Research Lab sleep trial. DO NOT FORWARD",
+    "40 student volunteers received the NoSleep pill before the exams. Some 'reactions' were observed.",
+    "Avoid panic at all costs. If needed, the alarms will be switched off."
+   ],
+   "hint": "Nobody knows where it starts. Watch for buildings blinking orange."
   }
  },
  {
@@ -116,6 +148,16 @@
    "type": "blackout",
    "warning": "Radio: the generator is making a strange noise...",
    "text": "Blackout! The electric locks fail: every barricade loses 1 point. Broken: {node}."
+  },
+  "note": {
+   "kind": "notebook",
+   "title": "Researcher's notebook · torn pages",
+   "lines": [
+    "Day 3. Subjects stop sleeping entirely. Aggression.",
+    "Day 4. It spreads by bite. Faster every night.",
+    "If anyone reads this: the campus is a graph. Cut it at the crossroads."
+   ],
+   "hint": "Fewer planks. Guard the buildings that connect many roads."
   }
  },
  {
@@ -142,6 +184,16 @@
    "node": "infirmerie",
    "warning": "Radio: they smell the antidote. They are turning towards the Infirmary...",
    "text": "The horde hunts the {node}, where the medic kits are stored. Lose it and you lose the kits."
+  },
+  "note": {
+   "kind": "formula",
+   "title": "Scrap of paper · Infirmary",
+   "lines": [
+    "ANTIDOTE. 2 doses. Kept in the Infirmary.",
+    "Inject while the subject is still turning (orange). Useless once red.",
+    "I left the list of all 40 subjects with the doses. It's the last name that scares me."
+   ],
+   "hint": "A medic kit saves one orange building. Do not lose the Infirmary."
   }
  }
 ]

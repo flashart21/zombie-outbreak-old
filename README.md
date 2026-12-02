@@ -12,17 +12,21 @@ A survival game on top of a real epidemic model. The campus (inspired by INPT, R
 
 It is **turn-based**: nothing moves until you press **Next hour** (or Space), so you have time to think. An optional *Auto play* plays one hour every 4 seconds.
 
-**A campaign of 5 levels** teaches the rules one at a time, each on its own part of the campus:
+**The story: "Nuit Blanche".** The night before the exams, the research lab secretly handed out a pill to study all night without sleeping. The students who took it did not wake up the same. Before each level you find a piece of evidence on campus (text messages, the night guard's logbook, a confidential email, the researcher's notebook, the antidote formula). Each one moves the story on **and** gives a hint for the level. Win the last level to read the final page. Found documents stay in the **Files** tab.
 
-| Level | Map | New rule | Goal |
-|---|---|---|---|
-| 1. First Bite | Library wing (9 buildings) | Zombies bite their neighbours; a barricade stops them (click again in the same hour to undo) | 60% |
-| 2. Hold the Doors | Dorms and dining hall (10) | Zombies hammer barricades and can break them; click a barricade in a later hour to reinforce it | 55% |
-| 3. Patient Zero | Whole campus (21) | Patient zero is hidden; a bitten building glows orange for one hour, random events | 50% |
-| 4. Nightmare | Whole campus (21) | Faster spread, fewer planks, 12 hours | 40% |
-| 5. The Cure | Whole campus (21) | 2 medic kits: heal an orange (bitten) building before it turns; stronger barricades | 45% |
+**A campaign of 5 levels** teaches the rules one at a time, each on its own part of the campus, and every night has a **scripted twist** halfway through, announced by the radio one hour before:
 
-Reach the goal for 1 star, goal +15 for 2 stars, goal +30 for 3 stars. A star unlocks the next level. Buildings next to a zombie get a red dashed outline, so you always know where the danger is. Bites travel along the roads, buildings shake when they turn, and the sounds and the background music (a dark drone and a creepy music box that speeds up as the campus falls) are generated live with the Web Audio API, with no audio files.
+| Level | Map | New rule | Twist | Goal |
+|---|---|---|---|---|
+| 1. First Bite | Library wing (9 buildings), 5 h | Zombies bite their neighbours; a barricade stops them (click again in the same hour to undo) | A second outbreak far from the first | 60% |
+| 2. Hold the Doors | Dorms and dining hall (10), 8 h | Zombies hammer barricades and can break them; click a barricade in a later hour to reinforce it | The panicking guard opens a door: one barricade is gone | 55% |
+| 3. Patient Zero | Whole campus (21), 10 h | Patient zero is hidden; a bitten building glows orange for one hour; random events | Cover-up: the alarms are cut, bites stay hidden for 2 hours | 55% |
+| 4. Nightmare | Whole campus (21), 12 h | Faster spread, fewer planks | Blackout: every barricade loses a point | 42% |
+| 5. The Cure | Whole campus (21), 12 h | 2 medic kits heal an orange building before it turns | The horde hunts the Infirmary, where the kits are stored | 60% |
+
+**The dawn debrief.** When the night ends, a chart compares your curve (students alive hour by hour) with *doing nothing* and with *the best defense the computer found* for the same patient zero: for 12 simulated nights it plays every strategy (biggest crowd first, crossroads first, with or without a spare plank) and keeps the best one each time. The debrief names the hours where you lost the most students, and a button replays a night played by the best strategy, its barricades flashing yellow.
+
+**Stars are measured against that best defense:** 1 star for the goal, 2 stars near the best defense, 3 stars to beat it. A star unlocks the next level. Buildings next to a zombie get a red dashed outline. Bites travel along the roads, buildings shake when they turn, and the sounds and the background music (a dark drone and a creepy music box that speeds up as the campus falls) are generated live with the Web Audio API, with no audio files.
 
 **The science panel** shows the buildings with the highest *betweenness centrality* (the ones most shortest paths go through) and runs 100 Monte Carlo outbreaks per quarantine strategy (no quarantine, 3 random buildings, 3 most central buildings).
 
@@ -50,12 +54,13 @@ pytest
 index.html           the game page
 web/game.js          draws the campus (SVG), the levels and handles clicks
 web/style.css        the haunted look
-data/levels.json     the 5 levels: buildings, rules, lesson, goal
+data/levels.json     the 5 levels: buildings, rules, lesson, goal, twist, story document
 zombie/campus.py     load the campus graph from data/campus.json
 zombie/game.py       the night game: hidden infection, barricades, planks, dawn
 zombie/simulation.py the base outbreak model used by the science panel
 zombie/events.py     random events
 zombie/strategy.py   centrality advice and Monte Carlo comparison
+zombie/debrief.py    dawn debrief: best defense search, curves, key moments, stars
 zombie/web_api.py    JSON bridge between the page and the Python code
 tests/               unit tests + property-based tests (hypothesis)
 .kiro/               spec (requirements, design, tasks) and steering rules
@@ -69,8 +74,8 @@ tests/               unit tests + property-based tests (hypothesis)
 - **Spec tasks on the main spec.** Kiro implemented tasks 10.1 and 10.2: the star score as a Python function with a Hypothesis property test, then its wiring into the page.
 - **Steering.** `.kiro/steering/project.md` keeps the code simple (Python 3.11+, no extra dependencies, short functions with docstrings, a test for every new function). `.kiro/steering/game-design.md`, written with Kiro, sets the rules for levels: easy to pick up but hard to win, one new mechanic per level with a one-line lesson, game logic in Python with tests, and a visible sign, a Guide line and a radio message for every mechanic.
 - **Two hooks** in `.kiro/hooks/`: one runs `pytest` whenever a Python file in `zombie/` or `tests/` is saved; the other checks `data/levels.json` whenever it is saved.
-- **Tests.** 48 tests, including Hypothesis property tests for the star score and for the cure rule.
-- The earlier game code (graph model, turn engine, levels 1 to 4, science panel, SVG renderer, Web Audio) was written with another AI assistant and reviewed by us.
+- **Tests.** 60 tests, including Hypothesis property tests for the star score and for the cure rule.
+- The rest of the game code (graph model, turn engine, levels 1 to 4, science panel, SVG renderer, Web Audio, and the later twists, debrief and story) was written with another AI assistant and reviewed by us.
 
 ## License
 
