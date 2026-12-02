@@ -2,6 +2,7 @@ import networkx as nx
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from zombie import game
 from tests.helpers import small_campus
 from zombie.campus import load_campus
 from zombie.game import (DAWN, HUMAN, INFECTED, ZOMBIE, barricade, heal, new_night,
@@ -335,3 +336,60 @@ def test_heal_hidden_patient_zero_is_refused():
     )
     assert night.status == before_status, "heal must not change status of hidden patient zero"
     assert night.medkits == 3, "medkit must not be consumed when heal is refused"
+
+
+# ---------- Level twists (scripted surprises) ----------
+
+def _twist_night(**rules):
+    night = game.new_night(small_campus(), seed=1, patient_zero="a0",
+                           rules={"hidden": False, "dawn": 8, **rules})
+    return night
+
+
+def test_outbreak_twist_bites_a_building_away_from_the_zombies():
+    night = _twist_night()
+    twist = game.apply_twist(night, {"type": "outbreak", "text": "{node}"})
+    assert len(twist["nodes"]) == 1
+    node = twist["nodes"][0]
+    assert night.status[node] == game.INFECTED
+    assert node not in night.graph.neighbors("a0")
+
+
+def test_open_door_twist_removes_one_barricade():
+    night = _twist_night()
+    game.barricade(night, "a1")
+    twist = game.apply_twist(night, {"type": "open_door", "text": "{node}"})
+    assert twist["nodes"] == ["a1"] and "a1" not in night.barricades
+
+
+def test_cover_up_twist_hides_bites_for_a_while():
+    night = _twist_night()
+    game.apply_twist(night, {"type": "cover_up", "length": 2, "text": "x"})
+    night.status["a1"] = game.INFECTED
+    assert game.visible_status(night)["a1"] == game.HUMAN
+    night.hour += 2
+    assert game.visible_status(night)["a1"] == game.INFECTED
+
+
+def test_blackout_twist_weakens_every_barricade():
+    night = _twist_night(strength=2)
+    game.barricade(night, "a1")
+    game.barricade(night, "a2")
+    night.barricades["a2"] = 1
+    twist = game.apply_twist(night, {"type": "blackout", "text": "{node}"})
+    assert night.barricades == {"a1": 1} and twist["nodes"] == ["a2"]
+
+
+def test_hunted_building_loses_the_kits_when_it_falls():
+    night = _twist_night(medkits=2)
+    game.apply_twist(night, {"type": "hunt", "node": "a1", "text": "{node}"})
+    night.status["a1"] = game.INFECTED
+    report = game.play_hour(night)
+    assert night.status["a1"] == game.ZOMBIE and night.medkits == 0 and report["kits_lost"]
+
+
+def test_every_level_twist_happens_once_at_its_hour():
+    import json
+    for level in json.load(open("data/levels.json")):
+        assert {"hour", "type", "text", "warning"} <= set(level["twist"])
+        assert 1 <= level["twist"]["hour"] < level["rules"]["dawn"]

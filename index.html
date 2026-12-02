@@ -55,6 +55,7 @@
       <div id="flash" class="flash"></div>
       <div id="lightning" class="lightning"></div>
       <div id="toast" class="toast hidden"></div>
+      <div id="twist" class="twist hidden"><b id="twist-title"></b><span id="twist-text"></span></div>
       <div id="hint" class="hint"></div>
     </section>
 
@@ -135,17 +136,29 @@
       <h1 class="logo" id="lesson-title"></h1>
       <p id="lesson-text" class="lesson-text"></p>
       <p class="goal" id="lesson-goal"></p>
+      <p class="twist-warn">⚠ Tonight, something will go wrong. Listen to the radio, and maybe keep a plank in reserve.</p>
       <button id="btn-play" class="primary">Play</button>
     </div>
   </div>
 
   <!-- End of the night -->
   <div id="end" class="overlay hidden">
-    <div class="end-box">
+    <div class="end-box wide">
       <p class="end-kicker" id="end-kicker">Dawn breaks</p>
       <h1 id="end-title" class="logo"></h1>
       <p id="end-text"></p>
       <p id="end-rank" class="stars"></p>
+      <div id="debrief" class="debrief hidden-page">
+        <h2>Dawn debrief</h2>
+        <svg id="chart" viewBox="0 0 440 200" role="img" aria-label="Students alive hour by hour"></svg>
+        <div class="chart-key">
+          <span><i style="background:#5fd17a"></i>You</span>
+          <span><i style="background:#ffd36b"></i>Best defense found</span>
+          <span><i style="background:#d0101e"></i>Doing nothing</span>
+        </div>
+        <ul id="moments" class="moments"></ul>
+        <button id="btn-replay" class="ghost">👁 Watch the best defense</button>
+      </div>
       <div class="actions row">
         <button id="btn-again" class="ghost">Try again</button>
         <button id="btn-onward" class="primary">Next level</button>

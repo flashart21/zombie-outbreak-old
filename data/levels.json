@@ -21,12 +21,18 @@
    "strength": 3,
    "planks": 2,
    "plank_every": 2,
-   "dawn": 6,
+   "dawn": 5,
    "hidden": false,
    "break_chance": 0
   },
   "goal": 60,
-  "events": false
+  "events": false,
+  "twist": {
+   "hour": 2,
+   "type": "outbreak",
+   "warning": "Radio: a student who skipped three nights of sleep just collapsed somewhere on campus...",
+   "text": "A second outbreak! Someone woke up wrong in the {node}."
+  }
  },
  {
   "id": "hold-the-doors",
@@ -55,7 +61,13 @@
    "hidden": false
   },
   "goal": 55,
-  "events": false
+  "events": false,
+  "twist": {
+   "hour": 3,
+   "type": "open_door",
+   "warning": "Radio: the night guard is panicking. He says he hears his friends knocking...",
+   "text": "The guard opened a door! The barricade at the {node} is gone."
+  }
  },
  {
   "id": "patient-zero",
@@ -65,15 +77,22 @@
   "buildings": "all",
   "patient_zero": null,
   "rules": {
-   "p": 0.4,
+   "p": 0.5,
    "strength": 3,
-   "planks": 3,
+   "planks": 2,
    "plank_every": 2,
    "dawn": 10,
    "hidden": true
   },
-  "goal": 50,
-  "events": true
+  "goal": 55,
+  "events": true,
+  "twist": {
+   "hour": 4,
+   "type": "cover_up",
+   "length": 2,
+   "warning": "Radio: the administration wants to talk to everyone. Static on the line...",
+   "text": "Cover-up! The administration cut the alarms: for 2 hours you will not see who gets bitten."
+  }
  },
  {
   "id": "nightmare",
@@ -90,8 +109,14 @@
    "dawn": 12,
    "hidden": true
   },
-  "goal": 40,
-  "events": true
+  "goal": 42,
+  "events": true,
+  "twist": {
+   "hour": 5,
+   "type": "blackout",
+   "warning": "Radio: the generator is making a strange noise...",
+   "text": "Blackout! The electric locks fail: every barricade loses 1 point. Broken: {node}."
+  }
  },
  {
   "id": "the-cure",
@@ -101,15 +126,22 @@
   "buildings": "all",
   "patient_zero": null,
   "rules": {
-   "p": 0.45,
-   "strength": 3,
-   "planks": 3,
+   "p": 0.6,
+   "strength": 2,
+   "planks": 2,
    "plank_every": 2,
    "medkits": 2,
    "hidden": true,
-   "dawn": 10
+   "dawn": 12
   },
-  "goal": 45,
-  "events": true
+  "goal": 60,
+  "events": true,
+  "twist": {
+   "hour": 3,
+   "type": "hunt",
+   "node": "infirmerie",
+   "warning": "Radio: they smell the antidote. They are turning towards the Infirmary...",
+   "text": "The horde hunts the {node}, where the medic kits are stored. Lose it and you lose the kits."
+  }
  }
 ]

@@ -306,3 +306,35 @@ body.resizing { cursor: col-resize; user-select: none; }
               animation: fog-drift 40s ease-in-out infinite alternate; }
 @keyframes fog-drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
 @media (prefers-reduced-motion: reduce) { .decor * { animation: none !important; } .decor .bat { display: none; } }
+
+/* Level twist banner */
+.twist { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); z-index: 4; max-width: 70%;
+         text-align: center; padding: 18px 26px; border-radius: 14px; background: rgba(10,4,6,.92);
+         border: 2px solid var(--blood); box-shadow: 0 0 60px rgba(208,16,30,.6); pointer-events: none;
+         animation: twist-in .5s cubic-bezier(.2,1.4,.4,1); }
+.twist b { display: block; font-family: Creepster, cursive; font-weight: 400; font-size: 2.2rem; color: var(--blood);
+           letter-spacing: 3px; margin-bottom: 6px; }
+.twist span { font-family: 'Special Elite', monospace; color: var(--bone); font-size: 1.05rem; }
+@keyframes twist-in { from { transform: translateX(-50%) scale(1.6); opacity: 0; } }
+.twist-warn { color: #ffb347; font-family: 'Special Elite', monospace; font-size: .92rem !important; }
+.board.blackout::after { content: ""; position: absolute; inset: 0; background: #000; z-index: 3; pointer-events: none;
+                         animation: blackout 2.6s ease-out forwards; }
+@keyframes blackout { 0%, 8% { opacity: .95; } 12% { opacity: .2; } 16%, 40% { opacity: .9; } 100% { opacity: 0; } }
+.board.covered #map { filter: grayscale(.6) contrast(1.1); }
+.board.covered::before { content: "📡 ALARMS CUT · BITES HIDDEN"; position: absolute; bottom: 14px; left: 50%; z-index: 3;
+                         transform: translateX(-50%); font-family: 'Special Elite', monospace; color: #ffb347;
+                         letter-spacing: 2px; animation: flicker 2s infinite; pointer-events: none; }
+.building.hunted .body { stroke: #ffb347; stroke-width: 3; }
+.building.hunted .name { fill: #ffb347; }
+.building.advice .body { stroke: #ffd36b; stroke-width: 4; animation: blink .6s steps(2) 3; }
+
+/* Dawn debrief */
+.end-box.wide { max-width: 640px; }
+.debrief { text-align: left; margin: 10px 0 14px; }
+.debrief h2 { font-family: Creepster, cursive; font-weight: 400; color: var(--blood); letter-spacing: 2px; margin: 0 0 4px; }
+#chart { width: 100%; height: auto; display: block; }
+#chart .axis { stroke: #333; } #chart text { fill: var(--muted); font-size: 10px; font-family: Inter, sans-serif; }
+#chart .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-key { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 2px 0 8px; }
+.chart-key i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.moments { margin: 0 0 10px; padding-left: 18px; font-family: 'Special Elite', monospace; font-size: .9rem; line-height: 1.5; }

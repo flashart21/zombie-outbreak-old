@@ -41,6 +41,8 @@ class Night:
     over: bool = False
     patient_zero: str = ""
     this_hour: dict = field(default_factory=dict)     # building clicked this hour -> strength before (0 = none)
+    dark_until: int = 0                              # cover-up twist: bites stay hidden until this hour
+    hunted: str = ""                                 # hunt twist: the horde goes for this building
 
 
 def new_night(graph, seed=0, difficulty="normal", patient_zero=None, rules=None):
@@ -122,6 +124,8 @@ def bite_chance(night, target, boosted=None):
     chance = night.rules["p"] * crowd
     if target == boosted:
         chance *= 2
+    if target == night.hunted:
+        chance *= 2
     return min(0.95, chance)
 
 
@@ -166,6 +170,11 @@ def play_hour(night, boosted=None):
         night.status[target] = INFECTED
         report["bites"].append([source, target])
 
+    # The medic kits are stored in the hunted building: lose it, lose them.
+    if night.hunted and night.status[night.hunted] == ZOMBIE and night.medkits:
+        night.medkits = 0
+        report["kits_lost"] = True
+
     # 3. The clock moves on, and sometimes planks arrive.
     night.hour += 1
     if night.hour % night.rules["plank_every"] == 0:
@@ -203,8 +212,11 @@ def saved(night):
 
 def visible_status(night):
     """What the player sees. Patient zero stays hidden until it turns."""
-    return {n: (HUMAN if s == INFECTED and n == night.patient_zero and night.hour == 0 else s)
-            for n, s in night.status.items()}
+    def hidden(n, s):
+        if s != INFECTED:
+            return False
+        return night.hour < night.dark_until or (n == night.patient_zero and night.hour == 0)
+    return {n: (HUMAN if hidden(n, s) else s) for n, s in night.status.items()}
 
 
 def random_event(night, events, chance=0.25):
@@ -229,6 +241,67 @@ def random_event(night, events, chance=0.25):
             night.graph.remove_edge(a, b)
             return event["text"].format(a=names[a]["name"], b=names[b]["name"]), None
     return None, None
+
+
+def apply_twist(night, twist):
+    """The scripted surprise of a level, played once at `twist["hour"]`.
+
+    Types:
+    - "outbreak": a second building, away from the zombies, is bitten;
+    - "open_door": someone removes one of the player's barricades;
+    - "cover_up": for `length` hours, bitten buildings are not shown;
+    - "blackout": every barricade loses 1 point of strength;
+    - "hunt": the horde goes for `node` (double bite risk until dawn).
+    Returns {"type", "text", "nodes"} so the page can show it.
+    """
+    kind, names = twist["type"], night.graph.nodes
+    touched = []
+    if kind == "outbreak":
+        danger = {n for n, s in night.status.items() if s != HUMAN}
+        near = danger | {m for n in danger for m in night.graph.neighbors(n)}
+        options = sorted(n for n, s in night.status.items()
+                         if s == HUMAN and n not in near and n not in night.barricades)
+        if options:
+            node = night.rng.choice(options)
+            night.status[node] = INFECTED
+            touched = [node]
+    elif kind == "open_door":
+        if night.barricades:
+            node = night.rng.choice(sorted(night.barricades))
+            del night.barricades[node]
+            touched = [node]
+    elif kind == "cover_up":
+        night.dark_until = night.hour + twist.get("length", 2)
+    elif kind == "blackout":
+        for node in sorted(night.barricades):
+            night.barricades[node] -= 1
+            if night.barricades[node] <= 0:
+                del night.barricades[node]
+                touched.append(node)
+    elif kind == "hunt":
+        night.hunted = twist["node"]
+        touched = [twist["node"]]
+    where = ", ".join(names[n]["name"] for n in touched) or "nowhere"
+    return {"type": kind, "text": twist["text"].format(node=where), "nodes": touched}
+
+
+def play_turn(night, level, events=()):
+    """One full hour of a campaign level: random event, the hour, then the twist.
+
+    Shared by the browser and the debrief simulations so both play the same rules.
+    Returns (report, event_message, twist_or_None, warning_or_None).
+    """
+    message, boosted = random_event(night, events) if level.get("events") else (None, None)
+    report = play_hour(night, boosted)
+    report["crowded"] = boosted
+    twist, warning = None, None
+    plot = level.get("twist")
+    if plot and not night.over:
+        if night.hour == plot["hour"]:
+            twist = apply_twist(night, plot)
+        elif night.hour == plot["hour"] - 1:
+            warning = plot.get("warning")
+    return report, message, twist, warning
 
 
 def stars(percent_saved, goal):

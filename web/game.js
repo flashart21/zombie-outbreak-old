@@ -4,7 +4,7 @@
 
 const PY_FILES = [
   "zombie/__init__.py", "zombie/campus.py", "zombie/simulation.py", "zombie/events.py",
-  "zombie/strategy.py", "zombie/game.py", "zombie/web_api.py", "data/campus.json", "data/events.json", "data/levels.json",
+  "zombie/strategy.py", "zombie/debrief.py", "zombie/game.py", "zombie/web_api.py", "data/campus.json", "data/events.json", "data/levels.json",
 ];
 const SVG = "http://www.w3.org/2000/svg";
 const OFFSET = { x: 40, y: 50 };      // shift campus.json coordinates into the map
@@ -235,6 +235,10 @@ function frameLevel() {
 
 function newNight() {
   stopAuto();
+  clearTimeout(game.replayTimer);
+  game.advice = null;
+  $("twist").classList.add("hidden");
+  $("board").classList.remove("blackout", "covered");
   game.snap = JSON.parse(api.new_night(Math.floor(Math.random() * 1e6), game.level.id));
   game.phase = "night";
   game.hidden = new Set();
@@ -266,7 +270,7 @@ function stopAuto() {
 }
 
 function onBuildingClick(id) {
-  if (game.phase === "over" || game.busy) return;
+  if (game.phase !== "night" || game.busy || !(id in game.snap.status)) return;   // off-map buildings are not part of this level
   Sound.start();
   if (game.armed) {
     // Medic-kit mode: cure the clicked building.
@@ -321,6 +325,12 @@ function nextHour() {
     say(`📻 ${snap.message}`, "event");
     if (report.crowded) { setTimeout(() => Sound.crowd(), 450); pulse(byId[report.crowded], "crowd", 2600); }
   }
+  if (report.warning) { Sound.radio(); say(`📻 ${report.warning}`, "event"); }
+  if (report.kits_lost) say("💉 The Infirmary fell. The medic kits are lost.", "bad");
+  if (report.twist) {
+    say(`⚠ ${report.twist.text}`, "bad");
+    setTimeout(() => showTwist(report.twist), BITE_MS + 150);
+  }
   // Now and then on the big map: lightning and thunder.
   if (Object.keys(snap.status).length === campus.nodes.length && Math.random() < 0.18) lightning();
 
@@ -360,6 +370,28 @@ function nextHour() {
   if (snap.over) setTimeout(finish, BITE_MS + 400);
 }
 
+const TWIST_TITLES = { outbreak: "Second outbreak", open_door: "A door opens", cover_up: "Cover-up",
+                       blackout: "Blackout", hunt: "The hunt" };
+
+// The level's scripted surprise: a big banner, thunder, and the buildings it touched.
+function showTwist(twist) {
+  $("twist-title").textContent = TWIST_TITLES[twist.type] || "Something is wrong";
+  $("twist-text").textContent = twist.text;
+  $("twist").classList.remove("hidden");
+  lightning();
+  shake();
+  Sound.scream(0.1, 0.1);
+  if (twist.type === "blackout") {
+    $("board").classList.remove("blackout");
+    void $("board").offsetWidth;
+    $("board").classList.add("blackout");
+  }
+  twist.nodes.forEach((id) => { pulse(byId[id], "turning", 1600); if (twist.type !== "open_door") splatter(id); });
+  clearTimeout(showTwist.timer);
+  showTwist.timer = setTimeout(() => $("twist").classList.add("hidden"), 4200);
+  render();
+}
+
 function finish() {
   stopAuto();
   game.phase = "over";
@@ -380,7 +412,75 @@ function finish() {
   const last = index === levels.length - 1;
   $("btn-onward").textContent = stars && !last ? "Next level ▶" : "Levels";
   $("btn-onward").onclick = () => (stars && !last ? startLevel(levels[index + 1]) : showLevels());
+  showDebrief();
   setTimeout(() => $("end").classList.remove("hidden"), 500);
+}
+
+// ---------- Dawn debrief ----------
+
+// Draw the 3 curves (you, best defense, doing nothing) and the key moments.
+function showDebrief() {
+  const d = JSON.parse(api.dawn_debrief());
+  game.debrief = d;
+  const svg = $("chart");
+  svg.innerHTML = "";
+  const W = 440, H = 200, L = 34, R = 12, T = 10, B = 26;
+  const hours = Math.max(d.mine.length, d.best.length, d.nothing.length) - 1;
+  const x = (h) => L + ((W - L - R) * h) / Math.max(1, hours);
+  const y = (v) => T + (H - T - B) * (1 - v / d.total);
+  for (const pct of [0, 50, 100]) {
+    el("line", { x1: L, x2: W - R, y1: y((d.total * pct) / 100), y2: y((d.total * pct) / 100), class: "axis" }, svg);
+    el("text", { x: L - 6, y: y((d.total * pct) / 100) + 3, "text-anchor": "end" }, svg).textContent = `${pct}%`;
+  }
+  for (let h = 0; h <= hours; h += Math.ceil(hours / 6)) {
+    el("text", { x: x(h), y: H - 8, "text-anchor": "middle" }, svg).textContent = `${h}h`;
+  }
+  const draw = (values, color, extra = {}) => {
+    const line = el("polyline", { points: values.map((v, h) => `${x(h)},${y(v)}`).join(" "), class: "line", stroke: color, ...extra }, svg);
+    const length = line.getTotalLength ? line.getTotalLength() : 600;
+    line.style.strokeDasharray = extra["stroke-dasharray"] || `${length}`;
+    if (!extra["stroke-dasharray"]) {
+      line.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], { duration: 1400, easing: "ease-out" });
+    }
+  };
+  draw(d.nothing, "#d0101e", { "stroke-dasharray": "5 4", opacity: 0.8 });
+  draw(d.best, "#ffd36b");
+  draw(d.mine, "#5fd17a", { "stroke-width": 3.5 });
+  const pct = (v) => Math.round((100 * v) / d.total);
+  $("moments").innerHTML = "";
+  const lines = [`You saved ${pct(d.mine.at(-1))}%. The best defense found saved ${pct(d.best.at(-1))}% on average ` +
+                 `(strategy: ${d.policy}). Doing nothing: ${pct(d.nothing.at(-1))}%.`, ...d.moments];
+  for (const text of lines) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    $("moments").appendChild(li);
+  }
+  $("debrief").classList.remove("hidden-page");
+}
+
+// Replay one night played by the best strategy, fast, with its barricades flashing yellow.
+function replayBest() {
+  const frames = game.debrief?.replay;
+  if (!frames) return;
+  $("end").classList.add("hidden");
+  game.phase = "replay";
+  openReport("Replay: the best defense");
+  say(`👁 Replay of a night played by the computer (${game.debrief.policy}).`, "good");
+  game.reportOpen = false;
+  let i = 0, before = {};
+  const step = () => {
+    const f = frames[i];
+    game.advice = new Set(Object.keys(f.barricades).filter((id) => !(id in before)));
+    before = f.barricades;
+    const saved = Object.entries(f.status).filter(([, st]) => st !== "zombie").reduce((n, [id]) => n + nodes[id].students, 0);
+    game.snap = { ...game.snap, status: f.status, barricades: f.barricades, hour: f.hour, saved };
+    if (game.advice.size) Sound.hammer();
+    render();
+    i += 1;
+    if (i < frames.length) game.replayTimer = setTimeout(step, 900);
+    else game.replayTimer = setTimeout(() => { game.advice = null; game.phase = "over"; render(); $("end").classList.remove("hidden"); }, 1500);
+  };
+  step();
 }
 
 // ---------- Effects ----------
@@ -463,7 +563,8 @@ function render() {
     const g = byId[id];
     const keep = ["turning", "bitten", "hit", "breaking", "nailed"].filter((c) => g.classList.contains(c));
     const danger = threatened.has(id) && !(id in snap.barricades) && !game.hidden.has(id) && game.phase === "night";
-    g.setAttribute("class", ["building", status, id in snap.barricades ? "barricaded" : "", danger ? "danger" : "", ...keep].join(" "));
+    g.setAttribute("class", ["building", status, id in snap.barricades ? "barricaded" : "", danger ? "danger" : "",
+      snap.hunted === id ? "hunted" : "", game.advice?.has(id) ? "advice" : "", ...keep].join(" "));
     drawPips(g, snap.barricades[id] || 0);
   }
   const blocked = new Set(snap.blocked.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
@@ -475,6 +576,8 @@ function render() {
     g.querySelector(".road-blood").setAttribute("visibility", infected ? "visible" : "hidden");
     g.querySelector(".road-x").setAttribute("visibility", blocked.has(g.dataset.edge) ? "visible" : "hidden");
   }
+
+  $("board").classList.toggle("covered", !!snap.dark && game.phase === "night");
 
   // The music gets faster and darker as the campus falls.
   Music.setTension(game.phase === "night" ? zombieShare() * 2 : 0);
@@ -523,9 +626,10 @@ function render() {
 // The 3 star targets of the level, lit up while the player is above them.
 function renderMission(snap) {
   const pct = Math.round((100 * snap.saved) / snap.total);
-  $("mission").innerHTML = [0, 15, 30].map((extra, i) => {
-    const need = Math.min(100, snap.goal + extra);
-    return `<div class="mission-row ${pct >= need ? "ok" : ""}"><span>Keep <b>${need}%</b> human</span>
+  const targets = snap.targets || [0, 15, 30].map((extra) => Math.min(100, snap.goal + extra));
+  const labels = ["", " · near best", " · beat the best"];
+  $("mission").innerHTML = targets.map((need, i) => {
+    return `<div class="mission-row ${pct >= need ? "ok" : ""}"><span>Keep <b>${need}%</b> human<small class="muted">${labels[i]}</small></span>
       <span class="st">${"★".repeat(i + 1)}</span></div>`;
   }).join("");
   $("mission-tip").textContent = `Now: ${pct}% human · ${snap.dawn - snap.hour} hours until dawn`;
@@ -595,6 +699,7 @@ function runComparison() {
 // ---------- Buttons ----------
 
 $("btn-next").onclick = nextHour;
+$("btn-replay").onclick = replayBest;
 $("btn-auto").onclick = toggleAuto;
 $("btn-restart").onclick = newNight;
 $("btn-levels").onclick = showLevels;

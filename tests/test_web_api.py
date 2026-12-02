@@ -24,7 +24,8 @@ def test_a_full_night_from_the_browser_api():
     assert snap["patient_zero"] is None            # hidden at the start
     assert all(s == "human" for s in snap["status"].values())
     snap = json.loads(web_api.place_barricade("cafeteria"))
-    assert snap["result"] == "barricaded" and snap["planks"] == 2
+    start = json.loads(web_api.levels())[2]["rules"]["planks"]
+    assert snap["result"] == "barricaded" and snap["planks"] == start - 1
     for _ in range(20):
         if snap["over"]:
             break

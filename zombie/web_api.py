@@ -6,7 +6,7 @@ so JavaScript can read the result with JSON.parse.
 
 import json
 
-from zombie import game
+from zombie import debrief, game
 from zombie.campus import load_campus
 from zombie.events import load_events
 from zombie.strategy import advice, compare
@@ -19,6 +19,9 @@ TOTAL = sum(GRAPH.nodes[n]["students"] for n in GRAPH)
 NIGHT = None
 LEVEL = None      # the level being played
 MAP = GRAPH       # the part of the campus used by this level
+BEST = None       # the best defense found for this night (see zombie/debrief.py)
+CURVE = []        # students alive after each hour, for the debrief chart
+HISTORY = []      # what happened each hour, for the key moments
 
 
 def campus():
@@ -35,10 +38,12 @@ def levels():
 
 def new_night(seed, level_id):
     """Start a level. Each level plays on its own part of the campus."""
-    global NIGHT, LEVEL, MAP
+    global NIGHT, LEVEL, MAP, BEST, CURVE, HISTORY
     LEVEL = LEVELS[level_id]
     MAP = GRAPH if LEVEL["buildings"] == "all" else GRAPH.subgraph(LEVEL["buildings"]).copy()
     NIGHT = game.new_night(MAP, seed, patient_zero=LEVEL["patient_zero"], rules=LEVEL["rules"])
+    BEST = debrief.best_defense(MAP, LEVEL, NIGHT.patient_zero, seed, events=EVENTS)
+    CURVE, HISTORY = [debrief.alive(NIGHT)], []
     return snapshot({}, None)
 
 
@@ -55,11 +60,25 @@ def heal_building(node):
 
 
 def next_hour():
-    """Play one hour, with maybe a random event first."""
-    message, boosted = game.random_event(NIGHT, EVENTS) if LEVEL.get("events") else (None, None)
-    report = game.play_hour(NIGHT, boosted)
-    report["crowded"] = boosted
+    """Play one hour: maybe a random event, the hour itself, then the level's twist."""
+    before = dict(NIGHT.barricades)
+    zombies_before = {n for n, s in NIGHT.status.items() if s == game.ZOMBIE}
+    report, message, twist, warning = game.play_turn(NIGHT, LEVEL, EVENTS)
+    report["twist"], report["warning"] = twist, warning
+    CURVE.append(debrief.alive(NIGHT))
+    # Buildings lost this hour (at dawn, bitten buildings are lost too).
+    lost_now = sorted(n for n, s in NIGHT.status.items() if s == game.ZOMBIE and n not in zombies_before)
+    HISTORY.append({"hour": NIGHT.hour, "turned": lost_now, "barricades": before,
+                    "lost": CURVE[-2] - CURVE[-1]})
     return snapshot(report, message)
+
+
+def dawn_debrief():
+    """The end-of-night debrief: 3 curves, key moments, and the best night to replay."""
+    total = sum(MAP.nodes[n]["students"] for n in MAP)
+    return json.dumps({"mine": CURVE, "best": BEST["best"], "nothing": BEST["nothing"],
+                       "total": total, "policy": BEST["policy"], "replay": BEST["replay"],
+                       "moments": debrief.key_moments(HISTORY, MAP.nodes)})
 
 
 def snapshot(report, message, result=None):
@@ -72,7 +91,8 @@ def snapshot(report, message, result=None):
     # Compute stars from Python when the night is over so the browser uses the
     # authoritative rule (Requirement 9.2).
     pct = round(100 * final_saved / total) if total else 0
-    star_count = game.stars(pct, LEVEL["goal"]) if NIGHT.over else None
+    best_pct = round(100 * BEST["best"][-1] / total) if total else 0
+    star_count = debrief.stars(pct, LEVEL["goal"], best_pct) if NIGHT.over else None
     return json.dumps({
         "status": visible, "barricades": NIGHT.barricades, "planks": NIGHT.planks,
         "medkits": NIGHT.medkits,
@@ -80,7 +100,8 @@ def snapshot(report, message, result=None):
         "total": total, "level": LEVEL["id"], "dawn": NIGHT.rules.get("dawn", game.DAWN),
         "goal": LEVEL["goal"], "report": report, "message": message, "result": result,
         "blocked": removed, "patient_zero": NIGHT.patient_zero if NIGHT.hour > 0 or not NIGHT.rules.get("hidden", True) else None,
-        "stars": star_count,
+        "hunted": NIGHT.hunted or None, "dark": NIGHT.hour < NIGHT.dark_until,
+        "stars": star_count, "targets": debrief.targets(LEVEL["goal"], best_pct),
     })
 
 
