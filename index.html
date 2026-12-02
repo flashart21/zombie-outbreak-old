@@ -13,14 +13,14 @@
   <!-- Loading screen while Python starts in the browser -->
   <div id="loading" class="overlay">
     <div class="loading-box">
-      <h1 class="logo">ZombieOutbreak</h1>
+      <h1 class="logo">🎃 ZombieOutbreak 🦇</h1>
       <p class="flicker-text" id="loading-text">Raising the dead...</p>
       <div class="loader"><div></div></div>
     </div>
   </div>
 
   <header class="hud">
-    <span class="logo small">ZombieOutbreak</span>
+    <span class="logo small">🎃 ZombieOutbreak</span>
     <div class="stat"><span class="label">Survivors · goal <b id="goal">50</b>%</span><span id="survivors" class="value green">0</span></div>
     <div class="stat wide"><div class="bar"><div id="bar-fill"></div></div></div>
     <div class="stat"><span class="label">Until dawn</span><span id="clock" class="value">12h</span></div>
@@ -33,6 +33,25 @@
   <main class="layout">
     <section class="board" id="board">
       <svg id="map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus map"></svg>
+      <div class="decor" aria-hidden="true">
+        <div class="fog"></div>
+        <div class="corner tl"><svg class="web" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1">
+<path d="M0 0L160 40M0 0L130 105M0 0L85 150M0 0L30 160M0 0L160 5"/>
+<path d="M0 34Q18 26 32 8L35 0M0 64Q35 52 60 15L64 2M0 96Q52 78 90 25L96 8M0 128Q68 104 120 33L128 12" />
+<path d="M0 34Q14 38 22 46Q28 30 46 26Q56 14 33 9M0 64Q26 70 41 84Q52 55 85 48Q102 28 62 17" opacity=".7"/>
+</g></svg></div>
+        <div class="corner tr"><svg class="web" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1">
+<path d="M0 0L160 40M0 0L130 105M0 0L85 150M0 0L30 160M0 0L160 5"/>
+<path d="M0 34Q18 26 32 8L35 0M0 64Q35 52 60 15L64 2M0 96Q52 78 90 25L96 8M0 128Q68 104 120 33L128 12" />
+<path d="M0 34Q14 38 22 46Q28 30 46 26Q56 14 33 9M0 64Q26 70 41 84Q52 55 85 48Q102 28 62 17" opacity=".7"/>
+</g></svg></div>
+        <div class="spider"><span class="thread"></span><span class="body">🕷️</span></div>
+        <div class="pumpkin p1">🎃</div>
+        <div class="pumpkin p2">🎃</div>
+        <div class="bat b1">🦇</div>
+        <div class="bat b2">🦇</div>
+        <div class="bat b3">🦇</div>
+      </div>
       <div id="flash" class="flash"></div>
       <div id="lightning" class="lightning"></div>
       <div id="toast" class="toast hidden"></div>
