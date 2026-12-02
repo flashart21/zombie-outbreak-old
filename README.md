@@ -34,7 +34,7 @@ Each level was tuned with simulated players over 300 nights. A careful bot wins 
 
 ## Play it
 
-The game is a static web page: the Python rules in `zombie/` run directly in the browser with [Pyodide](https://pyodide.org). No server needed.
+The game is a static web page written in Python: the rules in `zombie/` and the whole interface in `ui/` run directly in the browser with [Pyodide](https://pyodide.org). `index.html` only shows a loading screen and starts Python. No server needed.
 
 ```bash
 python3 -m http.server 8000     # then open http://localhost:8000
@@ -52,8 +52,11 @@ pytest
 
 ```
 index.html           the game page
-web/game.js          draws the campus (SVG), the levels and handles clicks
-web/style.css        the haunted look
+ui/app.py            draws the campus (SVG), animates each hour, handles clicks, debrief, story
+ui/page.py           builds the page (panel, buttons, overlays) from Python
+ui/sound.py          sounds and music, made live with the Web Audio API
+ui/style.py          the haunted look (CSS rules injected by Python)
+ui/dom.py            small helpers to talk to the browser from Python
 data/levels.json     the 5 levels: buildings, rules, lesson, goal, twist, story document
 zombie/campus.py     load the campus graph from data/campus.json
 zombie/game.py       the night game: hidden infection, barricades, planks, dawn

@@ -1,3 +1,12 @@
+"""The look of the game (colors, layout, animations), added to the page by Python.
+
+The rules are written in CSS syntax, the language browsers use for styling,
+and grouped here so the whole interface lives in the Python package `ui`.
+"""
+
+from js import document
+
+CSS = r"""
 :root {
   --night: #07070a;
   --panel: rgba(18, 16, 20, 0.86);
@@ -358,3 +367,11 @@ body.resizing { cursor: col-resize; user-select: none; }
 @keyframes note-in { from { opacity: 0; transform: translateY(14px) rotate(-3deg); } }
 .dossier .note { max-width: none; transform: none; animation: none; margin: 0 0 10px; }
 .dossier .locked { color: var(--muted); font-family: 'Special Elite', monospace; font-size: .85em; margin: 0 0 8px; }
+"""
+
+
+def install():
+    """Add the style sheet to the page."""
+    tag = document.createElement("style")
+    tag.textContent = CSS
+    document.head.appendChild(tag)

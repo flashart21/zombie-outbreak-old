@@ -7,10 +7,15 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧟</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="web/style.css">
+  <style>
+    body { margin: 0; background: #08070a; color: #e8e2d4; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 30; background: #08070a; text-align: center; }
+    #loading h1 { font: 400 3rem Creepster, cursive; color: #d0101e; letter-spacing: 3px; }
+    #loading p { font-family: 'Special Elite', monospace; color: #8a8378; }
+  </style>
 </head>
 <body>
-  <!-- Loading screen while Python starts in the browser -->
+  <!-- Shown while Python starts. Everything else (page, game, sound) is built by the Python package ui/. -->
   <div id="loading" class="overlay">
     <div class="loading-box">
       <h1 class="logo">🎃 ZombieOutbreak 🦇</h1>
@@ -19,181 +24,24 @@
     </div>
   </div>
 
-  <header class="hud">
-    <span class="logo small">🎃 ZombieOutbreak</span>
-    <div class="stat"><span class="label">Survivors · goal <b id="goal">50</b>%</span><span id="survivors" class="value green">0</span></div>
-    <div class="stat wide"><div class="bar"><div id="bar-fill"></div></div></div>
-    <div class="stat"><span class="label">Until dawn</span><span id="clock" class="value">12h</span></div>
-    <div class="stat"><span class="label">Planks</span><span id="planks" class="value wood">0</span></div>
-    <div class="stat"><span class="label">Kits</span><span id="kits" class="value wood">0</span></div>
-    <button id="btn-music" class="icon-btn" title="Music on / off">🎵</button>
-    <button id="btn-sound" class="icon-btn" title="All sound on / off">🔊</button>
-  </header>
-
-  <main class="layout">
-    <section class="board" id="board">
-      <svg id="map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus map"></svg>
-      <div class="decor" aria-hidden="true">
-        <div class="fog"></div>
-        <div class="corner tl"><svg class="web" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1">
-<path d="M0 0L160 40M0 0L130 105M0 0L85 150M0 0L30 160M0 0L160 5"/>
-<path d="M0 34Q18 26 32 8L35 0M0 64Q35 52 60 15L64 2M0 96Q52 78 90 25L96 8M0 128Q68 104 120 33L128 12" />
-<path d="M0 34Q14 38 22 46Q28 30 46 26Q56 14 33 9M0 64Q26 70 41 84Q52 55 85 48Q102 28 62 17" opacity=".7"/>
-</g></svg></div>
-        <div class="corner tr"><svg class="web" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1">
-<path d="M0 0L160 40M0 0L130 105M0 0L85 150M0 0L30 160M0 0L160 5"/>
-<path d="M0 34Q18 26 32 8L35 0M0 64Q35 52 60 15L64 2M0 96Q52 78 90 25L96 8M0 128Q68 104 120 33L128 12" />
-<path d="M0 34Q14 38 22 46Q28 30 46 26Q56 14 33 9M0 64Q26 70 41 84Q52 55 85 48Q102 28 62 17" opacity=".7"/>
-</g></svg></div>
-        <div class="spider"><span class="thread"></span><span class="body">🕷️</span></div>
-        <div class="pumpkin p1">🎃</div>
-        <div class="pumpkin p2">🎃</div>
-        <div class="bat b1">🦇</div>
-        <div class="bat b2">🦇</div>
-        <div class="bat b3">🦇</div>
-      </div>
-      <div id="flash" class="flash"></div>
-      <div id="lightning" class="lightning"></div>
-      <div id="toast" class="toast hidden"></div>
-      <div id="twist" class="twist hidden"><b id="twist-title"></b><span id="twist-text"></span></div>
-      <div id="hint" class="hint"></div>
-    </section>
-
-    <div id="resizer" class="resizer" title="Drag to resize the panel"></div>
-
-    <aside class="panel">
-      <div class="card">
-        <h2 id="level-name">Tonight</h2>
-        <p id="briefing" class="briefing"></p>
-        <div class="actions">
-          <button id="btn-next" class="primary big">Next hour ⏭ <small>(Space)</small></button>
-          <button id="btn-auto" class="ghost">Auto play: off</button>
-          <button id="btn-medkit" disabled>💉 Medic Kit</button>
-          <div class="actions row">
-            <button id="btn-restart" class="ghost">Restart</button>
-            <button id="btn-levels" class="ghost">Levels</button>
-          </div>
-        </div>
-        <div id="report" class="report hidden">
-          <h3 id="report-title"></h3>
-          <div id="report-lines"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Mission</h2>
-        <div class="mission" id="mission"></div>
-        <p class="mission-tip" id="mission-tip"></p>
-      </div>
-
-      <div class="card tabs-card">
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="guide" role="tab">📖 Guide</button>
-          <button class="tab" data-tab="radio" role="tab">📻 Radio <span id="radio-dot" class="dot hidden"></span></button>
-          <button class="tab" data-tab="science" role="tab">🧪 Science</button>
-          <button class="tab" data-tab="dossier" role="tab">🗂 Files</button>
-        </div>
-        <div class="tab-page" data-page="guide">
-        <div class="legend">
-          <span><i class="sw human"></i>Lights on: humans inside</span>
-          <span><i class="sw bitten"></i>Orange, blinking: bitten, turns next hour</span>
-          <span><i class="sw zombie"></i>Red 🧟: zombies inside, they bite neighbours</span>
-          <span><i class="sw wood"></i>Planks: zombies can't bite in, they hammer</span>
-          <span><i class="sw danger"></i>Dashed: next to a zombie</span>
-          <span class="ev">📻 Random events (level 3 and 4): a crowd doubles the bite risk in one building for an hour; a blocked road ✖ stops everyone, zombies too.</span>
-          <span id="guide-medkit" class="hidden">
-            <i class="sw" style="background:#8ee59e;box-shadow:0 0 6px #8ee59e"></i>
-            Syringe 💉: use a medic kit on a bitten (orange) building to save it before it turns.
-          </span>
-        </div>
-        </div>
-        <div class="tab-page hidden-page" data-page="radio">
-        <div id="log" class="log"></div>
-        </div>
-        <div class="tab-page hidden-page" data-page="dossier">
-        <p class="small-text">Evidence found on campus, one piece per level.</p>
-        <div id="dossier" class="dossier"></div>
-        </div>
-        <div class="tab-page hidden-page" data-page="science">
-        <p class="small-text">The campus is a graph. Some buildings sit on many shortest paths between others: their <b>betweenness centrality</b> is high. Barricading them early cuts the campus in pieces.</p>
-        <button id="btn-tip" class="ghost">Show the 3 most central buildings</button>
-        <button id="btn-compare" class="ghost">Simulate 100 nights per strategy</button>
-        <div id="compare" class="compare"></div>
-        </div>
-      </div>
-    </aside>
-  </main>
-
-  <!-- Level select -->
-  <div id="levels" class="overlay hidden">
-    <div class="end-box wide">
-      <p class="end-kicker">INPT campus · 11 p.m.</p>
-      <h1 class="logo">Survive until dawn</h1>
-      <p>Barricade buildings so the zombies cannot get in. Save enough students to win the night.</p>
-      <div id="level-list" class="level-list"></div>
-    </div>
-  </div>
-
-  <!-- Lesson card at the start of each level -->
-  <div id="lesson" class="overlay hidden">
-    <div class="end-box">
-      <p class="end-kicker" id="lesson-map"></p>
-      <h1 class="logo" id="lesson-title"></h1>
-      <div id="note" class="note"></div>
-      <p id="lesson-text" class="lesson-text"></p>
-      <p class="goal" id="lesson-goal"></p>
-      <p class="twist-warn">⚠ Tonight, something will go wrong. Listen to the radio, and maybe keep a plank in reserve.</p>
-      <button id="btn-play" class="primary">Play</button>
-    </div>
-  </div>
-
-  <!-- End of the night -->
-  <div id="end" class="overlay hidden">
-    <div class="end-box wide">
-      <p class="end-kicker" id="end-kicker">Dawn breaks</p>
-      <h1 id="end-title" class="logo"></h1>
-      <p id="end-text"></p>
-      <p id="end-rank" class="stars"></p>
-      <div id="debrief" class="debrief hidden-page">
-        <h2>Dawn debrief</h2>
-        <svg id="chart" viewBox="0 0 440 200" role="img" aria-label="Students alive hour by hour"></svg>
-        <div class="chart-key">
-          <span><i style="background:#5fd17a"></i>You</span>
-          <span><i style="background:#ffd36b"></i>Best defense found</span>
-          <span><i style="background:#d0101e"></i>Doing nothing</span>
-        </div>
-        <ul id="moments" class="moments"></ul>
-        <button id="btn-replay" class="ghost">👁 Watch the best defense</button>
-      </div>
-      <div class="actions row">
-        <button id="btn-again" class="ghost">Try again</button>
-        <button id="btn-onward" class="primary">Next level</button>
-      </div>
-      <button id="btn-close" class="ghost small-btn">See the campus</button>
-    </div>
-  </div>
-
-  <!-- The last page of the story, after winning level 5 -->
-  <div id="ending" class="overlay hidden">
-    <div class="end-box">
-      <p class="end-kicker">Found in the Infirmary, under the last dose</p>
-      <div class="note list">
-        <p class="note-title">NoSleep trial · subject list</p>
-        <p>1. Yasmine B. · Video-Conference Room</p>
-        <p>2. Karim T. · Dorm 2</p>
-        <p>3. Salma R. · Library</p>
-        <p class="faded">…</p>
-        <p>39. Omar L. · Lecture Halls</p>
-        <p class="you">40. <span id="ending-you">You</span> · watching the whole campus, all night</p>
-      </div>
-      <p class="lesson-text">You have not slept for three nights either.<br>How else could you see all of them, every hour, from above?</p>
-      <h1 class="logo">The end?</h1>
-      <button id="btn-ending" class="primary">Back to the levels</button>
-    </div>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
-  <script src="web/sound.js"></script>
-  <script src="web/game.js"></script>
+  <script>
+    // Start Python in the browser, copy the project's Python files into it, then hand over to ui/main.py.
+    const FILES = ["zombie/__init__.py", "zombie/campus.py", "zombie/simulation.py", "zombie/events.py",
+      "zombie/strategy.py", "zombie/debrief.py", "zombie/game.py", "zombie/web_api.py",
+      "ui/__init__.py", "ui/dom.py", "ui/style.py", "ui/page.py", "ui/sound.py", "ui/app.py", "ui/main.py",
+      "data/campus.json", "data/events.json", "data/levels.json"];
+    const say = (text) => { document.getElementById("loading-text").textContent = text; };
+    (async () => {
+      const py = await loadPyodide();
+      say("Digging up the graph library...");
+      await py.loadPackage(new URL("web/vendor/networkx-3.3-py3-none-any.whl", location.href).href);
+      say("Waking the dead...");
+      for (const dir of ["zombie", "ui", "data"]) py.FS.mkdirTree("/home/pyodide/" + dir);
+      for (const file of FILES) py.FS.writeFile("/home/pyodide/" + file, await (await fetch(file)).text());
+      py.runPython("import os, sys; os.chdir('/home/pyodide'); sys.path.insert(0, '/home/pyodide')");
+      py.pyimport("ui.main").start();
+    })().catch((err) => { say("The dead refused to rise: " + err.message); console.error(err); });
+  </script>
 </body>
 </html>
