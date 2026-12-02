@@ -4,6 +4,8 @@ A zombie outbreak starts on a university campus. You can barricade three buildin
 
 **▶ Play it online: https://flashart21.github.io/zombie-outbreak/** (the first load takes a few seconds while Python starts in the browser)
 
+Written in Python from top to bottom: the rules (`zombie/`) and the browser interface (`ui/`) both run in Python with Pyodide.
+
 Built for the [Kiroween 2026](https://kiroween.devpost.com/) hackathon, **Costume Contest** category, with [Kiro](https://kiro.dev).
 
 ## The idea
